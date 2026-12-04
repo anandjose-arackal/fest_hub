@@ -1391,7 +1391,7 @@ export default function ParticipantsPage() {
               </section>
 
               {/* Photo — individual events only (posters, /screen) */}
-              {(selectedComps.length > 0 || panelPhoto) && (
+              {selectedFeast?.collect_photos !== false && (selectedComps.length > 0 || panelPhoto) && (
                 <section className="rounded-2xl border border-neutral-200 bg-white p-4">
                   <h3 className="reg-label mb-3">Photo</h3>
                   <ParticipantPhotoField feastId={feastId} value={panelPhoto} onChange={setPanelPhoto} onBusyChange={setPhotoBusy} personName={form.name} variant="admin" />

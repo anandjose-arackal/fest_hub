@@ -281,7 +281,7 @@ export function FeastRegister({ slug }: { slug: string }) {
     ...picked.map((id) => ({ id, team: false })),
     ...pickedTeams.map((id) => ({ id, team: true })),
   ].map(({ id, team }) => ({ id, team, name: feast.competitions.find((c) => c.id === id)?.name ?? "" }));
-  const steps = picked.length > 0 ? STEPS_WITH_PHOTO : STEPS;
+  const steps = picked.length > 0 && feast?.collectPhotos !== false ? STEPS_WITH_PHOTO : STEPS;
   const stepKey = steps[Math.min(step, steps.length - 1)];
   const showPhoto = picked.length > 0 && !!photoUrl;
 

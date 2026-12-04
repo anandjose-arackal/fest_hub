@@ -76,6 +76,7 @@ export interface Feast {
   is_external: boolean;
   include_in_overall: boolean;
   requires_dob: boolean;
+  collect_photos: boolean;
   house_label: string;
   created_at: string;
   updated_at: string;

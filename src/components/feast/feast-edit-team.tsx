@@ -44,7 +44,7 @@ export function FeastEditTeam({ slug, teamId }: { slug: string; teamId: string }
   const { busy: submitting, run } = useSubmitLock(setServerError);
   const [busyLabel, setBusyLabel] = useState("Saving changes…");
   const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [feast, setFeast] = useState<{ id: string; requires_dob: boolean; house_label: string; registration_edit_deadline: string | null } | null>(null);
+  const [feast, setFeast] = useState<{ id: string; requires_dob: boolean; collect_photos?: boolean; house_label: string; registration_edit_deadline: string | null } | null>(null);
   const [memberDraft, setMemberDraft] = useState<MemberDraft | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
 
@@ -52,7 +52,7 @@ export function FeastEditTeam({ slug, teamId }: { slug: string; teamId: string }
     (async () => {
       const { data: team } = await supabase
         .from("team_registrations")
-        .select("team_name, shakha_id, feast_id, feast_competition_id, feast:feasts(id, requires_dob, house_label, registration_edit_deadline), feast_competition:feast_competitions(competition:competitions(name, gender, max_team_size))")
+        .select("team_name, shakha_id, feast_id, feast_competition_id, feast:feasts(*), feast_competition:feast_competitions(competition:competitions(name, gender, max_team_size))")
         .eq("id", teamId)
         .single();
       if (!team) { setLoaded(true); return; }
@@ -222,7 +222,7 @@ export function FeastEditTeam({ slug, teamId }: { slug: string; teamId: string }
                   {feast.requires_dob && <DateField label="Date of Birth" value={memberDraft.dob} onChange={(dob) => changeMember({ dob })} />}
                   <GenderPicker value={memberDraft.gender} onChange={(gender) => changeMember({ gender })} />
                   <TextField label="Phone (optional)" placeholder="10-digit mobile" type="tel" value={memberDraft.phone} onChange={(phone) => changeMember({ phone: phone.replace(/\D/g, "").slice(0, 10) })} />
-                  <ParticipantPhotoField feastId={feast.id} value={memberDraft.photoUrl} onChange={(photoUrl) => changeMember({ photoUrl })} onBusyChange={setPhotoBusy} personName={memberDraft.name} />
+                  {feast.collect_photos !== false && <ParticipantPhotoField feastId={feast.id} value={memberDraft.photoUrl} onChange={(photoUrl) => changeMember({ photoUrl })} onBusyChange={setPhotoBusy} personName={memberDraft.name} />}
                   {serverError && <p role="alert" className="mt-2 text-xs text-[var(--fp-warn)]">{serverError}</p>}
                   <div className="mt-3 flex flex-wrap gap-2">
                     <GlowBtn variant="primary" disabled={!canEditMembers || submitting || photoBusy || !memberDraft.name.trim() || (feast.requires_dob && !memberDraft.dob)} onClick={saveMember}>Save participant</GlowBtn>

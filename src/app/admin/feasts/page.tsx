@@ -30,6 +30,7 @@ const emptyForm = {
   is_external: false,
   include_in_overall: true,
   requires_dob: true,
+  collect_photos: true,
   house_label: "House Name",
 };
 
@@ -85,6 +86,7 @@ export default function FeastsPage() {
       is_external: f.is_external ?? false,
       include_in_overall: f.include_in_overall ?? true,
       requires_dob: f.requires_dob ?? true,
+      collect_photos: f.collect_photos ?? true,
       house_label: f.house_label ?? "House Name",
     });
     setError(null);
@@ -111,6 +113,7 @@ export default function FeastsPage() {
       is_external: form.is_external,
       include_in_overall: form.include_in_overall,
       requires_dob: form.requires_dob,
+      collect_photos: form.collect_photos,
       house_label: form.house_label.trim() || "House Name",
     };
     const { error } = editId
@@ -264,6 +267,10 @@ export default function FeastsPage() {
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={form.requires_dob} onChange={(e) => setForm({ ...form, requires_dob: e.target.checked })} />
                 Require date of birth and age category
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={form.collect_photos} onChange={(e) => setForm({ ...form, collect_photos: e.target.checked })} />
+                Ask for a participant photo during registration
               </label>
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={form.include_in_overall} onChange={(e) => setForm({ ...form, include_in_overall: e.target.checked })} />

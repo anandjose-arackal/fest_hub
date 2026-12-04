@@ -49,3 +49,6 @@ next-env.d.ts
 
 # locally generated admin credentials — never commit
 /credentials/
+
+# generated login credentials (scripts/create-shakha-admins.mjs)
+shakha-admin-credentials.csv

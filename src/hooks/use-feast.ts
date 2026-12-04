@@ -124,6 +124,7 @@ export interface FeastUI {
   slug: string;
   name: string;
   requiresDob: boolean;
+  collectPhotos: boolean;
   houseLabel: string;
   type: string;
   year: string;
@@ -184,6 +185,7 @@ async function loadFeasts(): Promise<FeastUI[]> {
         slug: row.slug,
         name: row.name,
         requiresDob: row.requires_dob ?? true,
+        collectPhotos: row.collect_photos ?? true,
         houseLabel: row.house_label ?? "House Name",
         type: row.type,
         year: row.year,
@@ -270,6 +272,7 @@ async function loadFeast(slug: string): Promise<FeastUI | null> {
     slug: feastRow.slug,
     name: feastRow.name,
     requiresDob: feastRow.requires_dob ?? true,
+    collectPhotos: feastRow.collect_photos ?? true,
     houseLabel: feastRow.house_label ?? "House Name",
     type: feastRow.type,
     year: feastRow.year,

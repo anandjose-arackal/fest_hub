@@ -269,7 +269,7 @@ export function FeastEditRegister({ slug, participantId }: { slug: string; parti
               </div>
             </div>
           </GlassPanel>
-          {picked.length > 0 && (
+          {picked.length > 0 && feast.collectPhotos && (
             <GlassPanel strong className="mb-3.5 p-[18px]">
               <div className="mb-3 text-[11px] font-semibold uppercase tracking-wider" style={{ color: theme.gold }}>Participant photo</div>
               <ParticipantPhotoField feastId={feast.id} value={photoUrl} onChange={setPhotoUrl} onBusyChange={setPhotoBusy} personName={form.name} />

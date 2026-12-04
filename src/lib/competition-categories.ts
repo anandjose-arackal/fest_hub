@@ -13,6 +13,8 @@ export const CATEGORY_LABELS: Record<string, string> = {
   senior: "Senior",
   super_senior: "Super Senior",
   elder: "Elder",
+  poombatta_1: "Poombatta 1",
+  poombatta_2: "Poombatta 2",
 };
 
 export const CATEGORY_COLORS: Record<string, string> = {
@@ -21,6 +23,8 @@ export const CATEGORY_COLORS: Record<string, string> = {
   senior: "#6B46FF",
   super_senior: "#F5A742",
   elder: "#9D99BC",
+  poombatta_1: "#F472B6",
+  poombatta_2: "#FB923C",
 };
 
 // Offline-dev fallback only, mirrors the seed in

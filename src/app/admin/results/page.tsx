@@ -995,6 +995,7 @@ export default function ResultsPage() {
             categorySlug: selectedFc.competition.competition_category?.slug ?? null,
             categoryName: selectedFc.competition.competition_category?.name ?? null,
             maxTeamSize: selectedFc.competition.max_team_size,
+            collectPhotos: feasts.find((f) => f.id === feastId)?.collect_photos ?? true,
           }}
           enteredParticipantIds={enteredParticipantIds}
           enteredShakhaIds={enteredShakhaIds}

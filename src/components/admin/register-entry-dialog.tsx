@@ -35,6 +35,8 @@ export interface RegisterTarget {
   categorySlug: string | null;
   categoryName: string | null;
   maxTeamSize: number | null;
+  /** feasts.collect_photos — false hides the photo field. */
+  collectPhotos: boolean;
 }
 
 /** What the results list needs to show the new row straight away. */
@@ -568,10 +570,10 @@ export function RegisterEntryDialog({
                 <p className="mt-1 text-xs font-semibold" style={{ color: "#6B46FF" }}>Saving adds this item to the same registration — no new participant is created.</p>
               </div>
               <PersonFields form={editForm} onChange={setEditForm} />
-              <div>
+              {target.collectPhotos && <div>
                 <span className={LABEL}>Photo</span>
                 <ParticipantPhotoField feastId={target.feastId} value={editPhoto} onChange={setEditPhoto} onBusyChange={setPhotoBusy} personName={editForm.name} variant="admin" />
-              </div>
+              </div>}
               {editWarnings.map((w) => <Warning key={w} text={w} />)}
             </div>
           )}
@@ -584,10 +586,10 @@ export function RegisterEntryDialog({
                 <HierarchyPicker value={newShakhaId} onChange={setNewShakhaId} hierarchy={hierarchy} className={INPUT} required />
               </div>
               <PersonFields form={newForm} onChange={setNewForm} />
-              <div>
+              {target.collectPhotos && <div>
                 <span className={LABEL}>Photo</span>
                 <ParticipantPhotoField feastId={target.feastId} value={newPhoto} onChange={setNewPhoto} onBusyChange={setPhotoBusy} personName={newForm.name} variant="admin" />
-              </div>
+              </div>}
               {possibleDuplicates.length > 0 && (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">
                   <p className="text-xs font-bold text-amber-800">Already registered? Edit their registration instead of creating a duplicate:</p>
