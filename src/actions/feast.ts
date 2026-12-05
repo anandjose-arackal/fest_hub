@@ -5,7 +5,7 @@ import { TAG, expireTags } from "@/lib/cache-tags";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { countScopeRegistrations, resolveCapScopeShakhaIds } from "@/lib/reg-cap-scope";
 import { leaveTeams, prepareTeamJoin, pruneEmptyTeams } from "@/lib/scope-teams";
-import { fetchCompetitionCategories, getCategorySlug } from "@/lib/competition-categories";
+import { dobRangeError, feastCategories, feastDobRange, fetchCompetitionCategories, getCategorySlug } from "@/lib/competition-categories";
 import { DEFAULT_MAX_PER_SHAKHA, formatRegNumber } from "@/lib/feast-data";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CompStatus } from "@/types";
@@ -15,6 +15,26 @@ import { checkPhotoUrl } from "@/lib/s3";
 const BAD_PHOTO = "That photo link isn't one of ours — please upload the photo again.";
 
 // ── shared helper ───────────────────────────────────────────────────────
+// The participant's category among those the feast's competitions use, or the
+// portal's out-of-range DOB error when the feast requires a DOB.
+async function resolveFeastCategory(
+  client: SupabaseClient,
+  feastId: string,
+  dob: string,
+  requiresDob: boolean
+): Promise<{ id: string | null } | { error: string }> {
+  if (!dob) return { id: null };
+  const [categories, { data: fcs }] = await Promise.all([
+    fetchCompetitionCategories(),
+    client.from("feast_competitions").select("competition_category_id").eq("feast_id", feastId),
+  ]);
+  const slugs = (fcs ?? []).map((fc) => categories.find((c) => c.id === fc.competition_category_id)?.slug ?? null);
+  const catSlug = getCategorySlug(dob, feastCategories(categories, slugs));
+  const err = requiresDob ? dobRangeError(dob, catSlug, feastDobRange(categories, slugs)) : null;
+  if (err) return { error: err };
+  return { id: categories.find((c) => c.slug === catSlug)?.id ?? null };
+}
+
 // Returns the subset of feastCompetitionIds that are already at/over cap for
 // shakhaId's cap scope (see resolveCapScopeShakhaIds above).
 async function findFullCompetitionsForShakha(
@@ -117,26 +137,24 @@ export async function registerParticipant(input: RegInput): Promise<RegOutput | 
     // (migration 020), so every write here goes through the service role.
     const admin = getSupabaseAdmin();
 
-    const [denied, feastResult, scopeShakhaIds, categories] = await Promise.all([
+    const [denied, feastResult, scopeShakhaIds] = await Promise.all([
       checkShakhaAccess(auth, [input.shakhaId]),
       admin.from("feasts").select("id, requires_dob").eq("slug", input.feastSlug).single(),
       input.feastCompetitionIds.length > 0
         ? resolveCapScopeShakhaIds(admin, input.shakhaId)
         : Promise.resolve([]),
-      input.dob ? fetchCompetitionCategories() : Promise.resolve([]),
     ]);
     recordPhase("registrationReads");
     if (denied) return { error: denied };
     const { data: feast, error: feastErr } = feastResult;
     if (feastErr || !feast) return { error: "Fest not found." };
     if (feast.requires_dob && !input.dob) return { error: "Date of birth is required." };
+    const category = await resolveFeastCategory(admin, feast.id, input.dob, feast.requires_dob);
+    if ("error" in category) return { error: category.error };
 
     const teamPlan = await prepareTeamJoin(feast.id, input.shakhaId, input.teamCompetitionIds ?? []);
     recordPhase("teamPlan");
     if ("error" in teamPlan) return { error: teamPlan.error };
-
-    const catSlug = getCategorySlug(input.dob, categories);
-    const category = categories.find((c) => c.slug === catSlug);
 
     const { data: nextNum, error: rpcErr } = await admin.rpc("next_reg_number", { p_feast_id: feast.id });
     recordPhase("registrationNumber");
@@ -215,6 +233,8 @@ export async function createParticipantAdmin(
     const { data: feast } = await admin.from("feasts").select("requires_dob").eq("id", input.feastId).single();
     if (!feast) return { error: "Fest not found." };
     if (feast.requires_dob && !input.dob) return { error: "Date of birth is required." };
+    const category = await resolveFeastCategory(admin, input.feastId, input.dob, feast.requires_dob);
+    if ("error" in category) return { error: category.error };
 
     if (input.feastCompetitionIds.length > 0) {
       const full = await findFullCompetitionsForShakha(admin, input.feastCompetitionIds, input.shakhaId);
@@ -227,10 +247,6 @@ export async function createParticipantAdmin(
 
     const teamPlan = await prepareTeamJoin(input.feastId, input.shakhaId, input.teamCompetitionIds ?? []);
     if ("error" in teamPlan) return { error: teamPlan.error };
-
-    const categories = await fetchCompetitionCategories();
-    const catSlug = getCategorySlug(input.dob, categories);
-    const category = categories.find((c) => c.slug === catSlug);
 
     const { data: nextNum, error: rpcErr } = await admin.rpc("next_reg_number", { p_feast_id: input.feastId });
     if (rpcErr || nextNum == null) return { error: "Could not allocate a registration number." };
@@ -348,6 +364,8 @@ export async function updateParticipant(input: UpdateInput): Promise<{ error?: s
     const { data: feast } = await admin.from("feasts").select("requires_dob").eq("id", existing.feast_id).single();
     if (!feast) return { error: "Fest not found." };
     if (feast.requires_dob && !input.dob) return { error: "Date of birth is required." };
+    const category = await resolveFeastCategory(admin, existing.feast_id, input.dob, feast.requires_dob);
+    if ("error" in category) return { error: category.error };
     const denied = await checkShakhaAccess(auth, [existing.shakha_id]);
     if (denied) return { error: denied };
 
@@ -429,10 +447,6 @@ export async function updateParticipant(input: UpdateInput): Promise<{ error?: s
     // refusal here leaves the participant untouched.
     const leaveResult = await leaveTeams(input.participantId, teamsToLeave);
     if (leaveResult.error) return { error: leaveResult.error };
-
-    const categories = await fetchCompetitionCategories();
-    const catSlug = getCategorySlug(input.dob, categories);
-    const category = categories.find((c) => c.slug === catSlug);
 
     const { error: updateErr } = await admin
       .from("participants")

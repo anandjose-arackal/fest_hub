@@ -77,6 +77,8 @@ export const CATEGORY_COLORS: Record<string, string> = {
   senior: "var(--fp-primary)",
   super_senior: "#F5A742",
   elder: "#9D99BC",
+  poombatta_1: "#F472B6",
+  poombatta_2: "#FB923C",
 };
 
 export const CATEGORY_LABELS: Record<string, string> = {
@@ -85,6 +87,8 @@ export const CATEGORY_LABELS: Record<string, string> = {
   senior: "Senior",
   super_senior: "Super Senior",
   elder: "Elder",
+  poombatta_1: "Poombatta 1",
+  poombatta_2: "Poombatta 2",
 };
 
 // Theme-aware category colors for the portal's championship design: `color`

@@ -9,7 +9,7 @@ import { supabase } from "@/lib/supabase";
 import { registerParticipant } from "@/actions/feast";
 import { DEFAULT_MAX_TEAM_MEMBERS } from "@/lib/feast-data";
 import { countScopeRegistrations, loadScopeTeams, resolveCapScope } from "@/lib/reg-cap-scope";
-import { fetchCompetitionCategories, getCategorySlug } from "@/lib/competition-categories";
+import { dobRangeError, feastCategories, feastDobRange, fetchCompetitionCategories, getCategorySlug } from "@/lib/competition-categories";
 import { GlassPanel, GlowBtn, FeastTopBar, ProcessingOverlay, RegistrationClosed, StepDots, theme, CATEGORY_COLORS, CATEGORY_LABELS, catStyle, mix, useSubmitLock } from "./feast-shared";
 import { HierarchyPicker, type PickerHierarchy } from "@/components/admin/hierarchy-picker";
 import { ParticipantPhotoField } from "./participant-photo-field";
@@ -62,20 +62,21 @@ export function TextField({ label, value, onChange, placeholder, type = "text", 
   );
 }
 
-export function DateField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+export function DateField({ label, value, onChange, min, max, invalid }: { label: string; value: string; onChange: (v: string) => void; min?: string | null; max?: string | null; invalid?: boolean }) {
   const id = useId();
   return (
     <div className="mb-3">
       <label htmlFor={id} className={FIELD_LABEL} style={{ color: theme.sub }}>{label}</label>
-      <div className={FIELD_BOX} style={{ background: "var(--fp-input)", borderColor: theme.line2 }}>
+      <div className={FIELD_BOX} style={{ background: "var(--fp-input)", borderColor: invalid ? "#EF4444" : theme.line2 }}>
         <Calendar className="h-[18px] w-[18px] shrink-0" style={{ color: theme.faint }} aria-hidden="true" />
         <input
           id={id}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           type="date"
-          max={new Date().toISOString().split("T")[0]}
-          min="1940-01-01"
+          max={max ?? new Date().toISOString().split("T")[0]}
+          min={min ?? "1940-01-01"}
+          aria-invalid={invalid || undefined}
           className="h-full min-w-0 flex-1 border-none bg-transparent text-[15px] font-semibold outline-none"
           style={{ color: value ? theme.text : theme.faint }}
         />
@@ -84,7 +85,15 @@ export function DateField({ label, value, onChange }: { label: string; value: st
   );
 }
 
-export function CategoryPill({ slug }: { slug: string }) {
+export function CategoryPill({ slug, error }: { slug: string; error?: string | null }) {
+  if (error) {
+    return (
+      <div className="mb-3.5 flex items-start gap-2.5 rounded-[14px] px-3.5 py-2.5" style={{ background: "rgba(239,68,68,0.10)", border: "1px solid rgba(239,68,68,0.40)" }} role="alert">
+        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: "#EF4444" }} />
+        <span className="text-[13px] font-bold" style={{ color: "#DC2626" }}>{error}</span>
+      </div>
+    );
+  }
   if (!slug) return <div className="mb-3" />;
   const label = CATEGORY_LABELS[slug];
   const cs = catStyle(slug);
@@ -192,7 +201,10 @@ export function FeastRegister({ slug }: { slug: string }) {
   };
 
   useEffect(() => { fetchCompetitionCategories().then(setCategories); }, []);
-  const catSlug = getCategorySlug(form.dob, categories);
+  const compCatSlugs = feast?.competitions.map((c) => c.competitionCategorySlug) ?? [];
+  const catSlug = getCategorySlug(form.dob, feastCategories(categories, compCatSlugs));
+  const dobRange = feast?.requiresDob ? feastDobRange(categories, compCatSlugs) : null;
+  const dobError = dobRangeError(form.dob, catSlug, dobRange);
 
   const toggle = (id: string) =>
     setPicked((p) => {
@@ -231,7 +243,7 @@ export function FeastRegister({ slug }: { slug: string }) {
     return () => { cancelled = true; };
   }, [adminShakha, feast]);
 
-  const step1ok = !!(form.name.trim() && (form.dob || feast?.requiresDob === false) && form.gender && adminShakha);
+  const step1ok = !!(form.name.trim() && (form.dob || feast?.requiresDob === false) && !dobError && form.gender && adminShakha);
 
   function submit() {
     if (!feast) return;
@@ -342,8 +354,8 @@ export function FeastRegister({ slug }: { slug: string }) {
           <GlassPanel className="mb-3.5 p-4">
             <TextField label="Full Name" value={form.name} onChange={(v) => set("name", v)} placeholder="e.g. Ann Maria Joy" icon={User} />
             <TextField label={feast.houseLabel} value={form.houseName} onChange={(v) => set("houseName", v)} placeholder={feast.houseLabel} />
-            {feast.requiresDob && <DateField label="Date of Birth" value={form.dob} onChange={(v) => set("dob", v)} />}
-            {feast.requiresDob && <CategoryPill slug={catSlug} />}
+            {feast.requiresDob && <DateField label="Date of Birth" value={form.dob} onChange={(v) => set("dob", v)} min={dobRange?.min} max={dobRange?.max} invalid={!!dobError} />}
+            {feast.requiresDob && <CategoryPill slug={catSlug} error={dobError} />}
             <GenderPicker value={form.gender} onChange={(v) => set("gender", v)} />
             <TextField label="Phone (optional)" value={form.phone} onChange={(v) => set("phone", v.replace(/\D/g, "").slice(0, 10))} placeholder="10-digit mobile" type="tel" icon={Phone} />
             {adminScope?.level === "shakha" && adminShakha && (

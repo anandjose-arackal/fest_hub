@@ -18,7 +18,7 @@ import { fetchAll } from "@/lib/fetch-all";
 import { addParticipantToCompetition, createParticipantAdmin, updateParticipant } from "@/actions/feast";
 import { ParticipantPhotoField } from "@/components/feast/participant-photo-field";
 import { registerTeam } from "@/actions/team";
-import { CATEGORY_LABELS, fetchCompetitionCategories, formatCompetitionOptionLabel, getCategorySlug } from "@/lib/competition-categories";
+import { CATEGORY_LABELS, feastCategories, fetchCompetitionCategories, formatCompetitionOptionLabel, getCategorySlug } from "@/lib/competition-categories";
 import { DEFAULT_MAX_TEAM_MEMBERS } from "@/lib/feast-data";
 import { useOrgHierarchy, useShakhaLineage } from "@/hooks/use-feast";
 import { HierarchyPicker } from "@/components/admin/hierarchy-picker";
@@ -136,7 +136,15 @@ export function RegisterEntryDialog({
   useEffect(() => {
     if (!open || participants !== null) return;
     let cancelled = false;
-    fetchCompetitionCategories().then((c) => !cancelled && setCategories(c));
+    // Only this fest's categories: another fest's can overlap by DOB.
+    Promise.all([
+      fetchCompetitionCategories(),
+      supabase.from("feast_competitions").select("competition_category_id").eq("feast_id", target.feastId),
+    ]).then(([all, { data: fcs }]) => {
+      if (cancelled) return;
+      const slugs = (fcs ?? []).map((fc) => all.find((c) => c.id === fc.competition_category_id)?.slug ?? null);
+      setCategories(feastCategories(all, slugs));
+    });
     fetchAll<FestParticipant>((from, to) =>
       supabase.from("participants").select(PARTICIPANT_COLS).eq("feast_id", target.feastId).order("id").range(from, to)
     ).then(({ data, error: err }) => {

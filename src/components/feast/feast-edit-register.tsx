@@ -7,7 +7,7 @@ import { useFeast, type FeastCompetitionUI } from "@/hooks/use-feast";
 import { supabase } from "@/lib/supabase";
 import { updateParticipant, deleteParticipant } from "@/actions/feast";
 import { countScopeRegistrations, loadScopeTeams, resolveCapScope } from "@/lib/reg-cap-scope";
-import { fetchCompetitionCategories, getCategorySlug } from "@/lib/competition-categories";
+import { dobRangeError, feastCategories, feastDobRange, fetchCompetitionCategories, getCategorySlug } from "@/lib/competition-categories";
 import { DEFAULT_MAX_TEAM_MEMBERS } from "@/lib/feast-data";
 import { GlassPanel, GlowBtn, FeastTopBar, ProcessingOverlay, StepDots, theme, CATEGORY_COLORS, CATEGORY_LABELS, useSubmitLock } from "./feast-shared";
 import { TextField, DateField, CategoryPill, GenderPicker, TeamEventList, normGender, DEFAULT_MAX_PER_SHAKHA, PUBLIC_SELECT_CLASS, useScopePickerHierarchy } from "./feast-register";
@@ -47,7 +47,10 @@ export function FeastEditRegister({ slug, participantId }: { slug: string; parti
   const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   useEffect(() => { fetchCompetitionCategories().then(setCategories); }, []);
-  const catSlug = getCategorySlug(form.dob, categories);
+  const compCatSlugs = feast?.competitions.map((c) => c.competitionCategorySlug) ?? [];
+  const catSlug = getCategorySlug(form.dob, feastCategories(categories, compCatSlugs));
+  const dobRange = feast?.requiresDob ? feastDobRange(categories, compCatSlugs) : null;
+  const dobError = dobRangeError(form.dob, catSlug, dobRange);
 
   useEffect(() => {
     (async () => {
@@ -113,7 +116,7 @@ export function FeastEditRegister({ slug, participantId }: { slug: string; parti
   const toggleTeam = (c: FeastCompetitionUI) =>
     setPickedTeams((p) => (p.includes(c.id) ? p.filter((x) => x !== c.id) : (teamCounts[c.id] ?? 0) >= (c.maxTeamSize ?? DEFAULT_MAX_TEAM_MEMBERS) ? p : [...p, c.id]));
 
-  const step1ok = !!(form.name.trim() && (form.dob || feast?.requiresDob === false) && form.gender && (shakhaId || !pickerHierarchy));
+  const step1ok = !!(form.name.trim() && (form.dob || feast?.requiresDob === false) && !dobError && form.gender && (shakhaId || !pickerHierarchy));
   const step2ok = picked.length + pickedTeams.length > 0;
 
   function submit() {
@@ -180,8 +183,8 @@ export function FeastEditRegister({ slug, participantId }: { slug: string; parti
           <GlassPanel className="mb-3.5 p-4">
             <TextField label="Full Name" value={form.name} onChange={(v) => set("name", v)} placeholder="e.g. Ann Maria Joy" />
             <TextField label={feast.houseLabel} value={form.houseName} onChange={(v) => set("houseName", v)} placeholder={feast.houseLabel} />
-            {feast.requiresDob && <DateField label="Date of Birth" value={form.dob} onChange={(v) => { set("dob", v); setPicked([]); }} />}
-            {feast.requiresDob && <CategoryPill slug={catSlug} />}
+            {feast.requiresDob && <DateField label="Date of Birth" value={form.dob} onChange={(v) => { set("dob", v); setPicked([]); }} min={dobRange?.min} max={dobRange?.max} invalid={!!dobError} />}
+            {feast.requiresDob && <CategoryPill slug={catSlug} error={dobError} />}
             <GenderPicker value={form.gender} onChange={(v) => { set("gender", v); setPicked([]); }} />
             <TextField label="Phone (optional)" value={form.phone} onChange={(v) => set("phone", v.replace(/\D/g, "").slice(0, 10))} placeholder="10-digit mobile" type="tel" />
             {adminScope && pickerHierarchy && (

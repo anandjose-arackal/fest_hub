@@ -8,7 +8,7 @@ import { countScopeRegistrations, loadScopeTeams, resolveCapScope } from "@/lib/
 import { createParticipantAdmin, updateParticipant, deleteParticipant } from "@/actions/feast";
 import { ParticipantPhotoField } from "@/components/feast/participant-photo-field";
 import { registerTeam, updateTeam, deleteTeam } from "@/actions/team";
-import { fetchCompetitionCategories, getCategorySlug, CATEGORY_LABELS, formatCompetitionOptionLabel } from "@/lib/competition-categories";
+import { feastCategories, fetchCompetitionCategories, getCategorySlug, CATEGORY_LABELS, formatCompetitionOptionLabel } from "@/lib/competition-categories";
 import { DEFAULT_MAX_PER_SHAKHA, DEFAULT_MAX_TEAM_MEMBERS } from "@/lib/feast-data";
 import { openPrintWindow, PRINT_FALLBACK_BUTTON, PRINT_PAGE_CSS, PRINT_PAGINATE_SCRIPT, wrapPrintPages, escHtml } from "@/lib/print-export";
 import { loadOrgSettingsCached as getOrgSettings } from "@/hooks/use-feast";
@@ -548,7 +548,8 @@ export default function ParticipantsPage() {
     setPanelOpen(true);
   }
 
-  const catSlug = getCategorySlug(form.dob, categories);
+  // Only this fest's categories: another fest's can overlap by DOB.
+  const catSlug = getCategorySlug(form.dob, feastCategories(categories, feastComps.map((c) => c.competition.competition_category?.slug)));
   const fitsForm = (c: FCRow) => {
     const compCatSlug = c.competition.competition_category?.slug;
     const compGender = normGender(c.competition.gender);

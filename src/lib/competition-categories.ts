@@ -105,3 +105,51 @@ export function getCategorySlug(dob: string, categories: CompetitionCategory[]):
   }
   return "";
 }
+
+// The categories a feast's competitions use, so getCategorySlug can't pick an
+// overlapping category from another feast (sub_junior has no upper bound and
+// would swallow every poombatta DOB). All categories when any competition is
+// open to every age.
+export function feastCategories(
+  categories: CompetitionCategory[],
+  compCategorySlugs: (string | null | undefined)[]
+): CompetitionCategory[] {
+  if (compCategorySlugs.length === 0 || compCategorySlugs.some((s) => !s)) return categories;
+  const used = categories.filter((c) => compCategorySlugs.includes(c.slug));
+  return used.length > 0 ? used : categories;
+}
+
+// The DOB window a feast accepts: the span of the categories its competitions
+// use. null when any competition is open to every age (no category) or the
+// feast uses no categories — then any DOB is allowed.
+export function feastDobRange(
+  categories: CompetitionCategory[],
+  compCategorySlugs: (string | null | undefined)[]
+): { min: string | null; max: string | null; slugs: string[] } | null {
+  if (compCategorySlugs.length === 0 || compCategorySlugs.some((s) => !s)) return null;
+  const slugs = [...new Set(compCategorySlugs as string[])];
+  const used = categories.filter((c) => slugs.includes(c.slug));
+  if (used.length === 0) return null;
+  const mins = used.map((c) => c.min_dob);
+  const maxs = used.map((c) => c.max_dob);
+  return {
+    min: mins.includes(null) ? null : (mins as string[]).sort()[0],
+    max: maxs.includes(null) ? null : (maxs as string[]).sort().at(-1)!,
+    slugs,
+  };
+}
+
+// "This fest is for those born between 01-01-2016 and 31-12-2021." when dob is
+// set and falls outside the range, else null.
+export function dobRangeError(
+  dob: string,
+  catSlug: string,
+  range: ReturnType<typeof feastDobRange>
+): string | null {
+  if (!dob || !range || range.slugs.includes(catSlug)) return null;
+  const fmt = (d: string) => d.split("-").reverse().join("-");
+  if (range.min && range.max) return `This fest is only for those born between ${fmt(range.min)} and ${fmt(range.max)}.`;
+  if (range.min) return `This fest is only for those born on or after ${fmt(range.min)}.`;
+  if (range.max) return `This fest is only for those born on or before ${fmt(range.max)}.`;
+  return "This date of birth doesn't fit any category in this fest.";
+}
