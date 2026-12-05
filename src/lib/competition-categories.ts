@@ -17,6 +17,10 @@ export const CATEGORY_LABELS: Record<string, string> = {
   poombatta_2: "Poombatta 2",
 };
 
+// Every known age category in display order, for category tabs/sections —
+// includes org-specific ones (e.g. Poombatta), not only the standard five.
+export const CATEGORY_TABS: { slug: string; label: string }[] = Object.entries(CATEGORY_LABELS).map(([slug, label]) => ({ slug, label }));
+
 export const CATEGORY_COLORS: Record<string, string> = {
   sub_junior: "#34D3EE",
   junior: "#22C55E",

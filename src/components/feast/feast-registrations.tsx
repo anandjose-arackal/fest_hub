@@ -52,7 +52,7 @@ function genderLetter(g: string | null | undefined) {
   if (g === "girl") return "G";
   return "";
 }
-const CATEGORY_ORDER = ["sub_junior", "junior", "senior", "super_senior", "elder"] as const;
+const CATEGORY_ORDER = Object.keys(CATEGORY_LABELS);
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const GENDER_STYLE: Record<string, { label: string; color: string }> = {
   boys: { label: "Boys", color: "#1d4ed8" },

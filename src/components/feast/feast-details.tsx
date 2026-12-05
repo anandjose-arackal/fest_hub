@@ -10,6 +10,7 @@ import {
 import { useFeast } from "@/hooks/use-feast";
 import { useAuth } from "@/lib/auth-context";
 import { GlowBtn, FeastTopBar, LoginSheet, catStyle, mix, theme } from "./feast-shared";
+import { CATEGORY_TABS } from "@/lib/competition-categories";
 import { CompetitionResults, competitionCategoryLabel, loadCompetitionResults, posterCategoryLabel, type PublicResultRow } from "./feast-shared-results";
 import { SocialPosterOverlay, type SocialPosterWinner } from "./social-poster/social-poster-overlay";
 import { feastPosterHeading, feastPosterSubtitle } from "@/lib/feast-data";
@@ -17,13 +18,7 @@ import { venueFor } from "@/lib/venue-config";
 import { stagePlacement } from "@/lib/venue-plan";
 import { Chip, isMedalPos } from "./feast-ui";
 
-const CAT_CONFIG: { slug: string; label: string }[] = [
-  { slug: "sub_junior", label: "Sub Junior" },
-  { slug: "junior", label: "Junior" },
-  { slug: "senior", label: "Senior" },
-  { slug: "super_senior", label: "Super Senior" },
-  { slug: "elder", label: "Elder" },
-];
+const CAT_CONFIG = CATEGORY_TABS;
 // Team competitions have no age category (see AGENTS.md: they mirror the
 // participant chain via team_registrations instead) — same pattern as
 // feast-results.tsx's TEAM_TAB, appended as its own tab rather than folded

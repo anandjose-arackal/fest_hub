@@ -6,18 +6,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, ChevronRight, Trophy, Search, BookOpen, Clock, Users } from "lucide-react";
 import { showsResults, useFeast, useFeasts, type FeastCompetitionUI } from "@/hooks/use-feast";
 import { FeastTopBar, catStyle, mix, theme } from "./feast-shared";
+import { CATEGORY_TABS } from "@/lib/competition-categories";
 import { feastPosterHeading, feastPosterSubtitle } from "@/lib/feast-data";
 import { CompetitionResults, competitionCategoryLabel, genderLabel, loadCompetitionResults, posterCategoryLabel, type PublicResultRow } from "./feast-shared-results";
 import { Chip, Eyebrow, Medal, isMedalPos } from "./feast-ui";
 import { SocialPosterOverlay, type SocialPosterWinner } from "./social-poster/social-poster-overlay";
 
-const CAT_TABS = [
-  { slug: "sub_junior", label: "Sub Junior" },
-  { slug: "junior", label: "Junior" },
-  { slug: "senior", label: "Senior" },
-  { slug: "super_senior", label: "Super Senior" },
-  { slug: "elder", label: "Elder" },
-] as const;
+const CAT_TABS = CATEGORY_TABS;
 const TEAM_TAB = { slug: "team", label: "Team" } as const;
 // Items with no age category (e.g. an arts-and-literature fest) would otherwise have no tab.
 const OPEN_TAB = { slug: "open", label: "Open" } as const;
