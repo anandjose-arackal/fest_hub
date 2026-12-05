@@ -50,7 +50,7 @@ export function FeastEditRegister({ slug, participantId }: { slug: string; parti
   const compCatSlugs = feast?.competitions.map((c) => c.competitionCategorySlug) ?? [];
   const catSlug = getCategorySlug(form.dob, feastCategories(categories, compCatSlugs));
   const dobRange = feast?.requiresDob ? feastDobRange(categories, compCatSlugs) : null;
-  const dobError = dobRangeError(form.dob, catSlug, dobRange);
+  const dobError = dobRangeError(form.dob, catSlug, dobRange, feast?.name);
 
   useEffect(() => {
     (async () => {

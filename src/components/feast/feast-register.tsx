@@ -204,7 +204,7 @@ export function FeastRegister({ slug }: { slug: string }) {
   const compCatSlugs = feast?.competitions.map((c) => c.competitionCategorySlug) ?? [];
   const catSlug = getCategorySlug(form.dob, feastCategories(categories, compCatSlugs));
   const dobRange = feast?.requiresDob ? feastDobRange(categories, compCatSlugs) : null;
-  const dobError = dobRangeError(form.dob, catSlug, dobRange);
+  const dobError = dobRangeError(form.dob, catSlug, dobRange, feast?.name);
 
   const toggle = (id: string) =>
     setPicked((p) => {

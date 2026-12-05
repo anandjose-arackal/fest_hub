@@ -21,7 +21,8 @@ async function resolveFeastCategory(
   client: SupabaseClient,
   feastId: string,
   dob: string,
-  requiresDob: boolean
+  requiresDob: boolean,
+  feastName: string
 ): Promise<{ id: string | null } | { error: string }> {
   if (!dob) return { id: null };
   const [categories, { data: fcs }] = await Promise.all([
@@ -30,7 +31,7 @@ async function resolveFeastCategory(
   ]);
   const slugs = (fcs ?? []).map((fc) => categories.find((c) => c.id === fc.competition_category_id)?.slug ?? null);
   const catSlug = getCategorySlug(dob, feastCategories(categories, slugs));
-  const err = requiresDob ? dobRangeError(dob, catSlug, feastDobRange(categories, slugs)) : null;
+  const err = requiresDob ? dobRangeError(dob, catSlug, feastDobRange(categories, slugs), feastName) : null;
   if (err) return { error: err };
   return { id: categories.find((c) => c.slug === catSlug)?.id ?? null };
 }
@@ -139,7 +140,7 @@ export async function registerParticipant(input: RegInput): Promise<RegOutput | 
 
     const [denied, feastResult, scopeShakhaIds] = await Promise.all([
       checkShakhaAccess(auth, [input.shakhaId]),
-      admin.from("feasts").select("id, requires_dob").eq("slug", input.feastSlug).single(),
+      admin.from("feasts").select("id, name, requires_dob").eq("slug", input.feastSlug).single(),
       input.feastCompetitionIds.length > 0
         ? resolveCapScopeShakhaIds(admin, input.shakhaId)
         : Promise.resolve([]),
@@ -149,7 +150,7 @@ export async function registerParticipant(input: RegInput): Promise<RegOutput | 
     const { data: feast, error: feastErr } = feastResult;
     if (feastErr || !feast) return { error: "Fest not found." };
     if (feast.requires_dob && !input.dob) return { error: "Date of birth is required." };
-    const category = await resolveFeastCategory(admin, feast.id, input.dob, feast.requires_dob);
+    const category = await resolveFeastCategory(admin, feast.id, input.dob, feast.requires_dob, feast.name);
     if ("error" in category) return { error: category.error };
 
     const teamPlan = await prepareTeamJoin(feast.id, input.shakhaId, input.teamCompetitionIds ?? []);
@@ -230,10 +231,10 @@ export async function createParticipantAdmin(
   try {
     const admin = getSupabaseAdmin();
 
-    const { data: feast } = await admin.from("feasts").select("requires_dob").eq("id", input.feastId).single();
+    const { data: feast } = await admin.from("feasts").select("name, requires_dob").eq("id", input.feastId).single();
     if (!feast) return { error: "Fest not found." };
     if (feast.requires_dob && !input.dob) return { error: "Date of birth is required." };
-    const category = await resolveFeastCategory(admin, input.feastId, input.dob, feast.requires_dob);
+    const category = await resolveFeastCategory(admin, input.feastId, input.dob, feast.requires_dob, feast.name);
     if ("error" in category) return { error: category.error };
 
     if (input.feastCompetitionIds.length > 0) {
@@ -361,10 +362,10 @@ export async function updateParticipant(input: UpdateInput): Promise<{ error?: s
       .eq("id", input.participantId)
       .single();
     if (!existing) return { error: "Participant not found." };
-    const { data: feast } = await admin.from("feasts").select("requires_dob").eq("id", existing.feast_id).single();
+    const { data: feast } = await admin.from("feasts").select("name, requires_dob").eq("id", existing.feast_id).single();
     if (!feast) return { error: "Fest not found." };
     if (feast.requires_dob && !input.dob) return { error: "Date of birth is required." };
-    const category = await resolveFeastCategory(admin, existing.feast_id, input.dob, feast.requires_dob);
+    const category = await resolveFeastCategory(admin, existing.feast_id, input.dob, feast.requires_dob, feast.name);
     if ("error" in category) return { error: category.error };
     const denied = await checkShakhaAccess(auth, [existing.shakha_id]);
     if (denied) return { error: denied };

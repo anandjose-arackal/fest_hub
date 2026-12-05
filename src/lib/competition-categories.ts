@@ -139,17 +139,21 @@ export function feastDobRange(
   };
 }
 
-// "This fest is for those born between 01-01-2016 and 31-12-2021." when dob is
-// set and falls outside the range, else null.
+// "This Thirubalasakhyam fest is only for those born between 01-01-2016 and
+// 31-12-2021." when dob is set and falls outside the range, else null.
 export function dobRangeError(
   dob: string,
   catSlug: string,
-  range: ReturnType<typeof feastDobRange>
+  range: ReturnType<typeof feastDobRange>,
+  feastName?: string | null
 ): string | null {
   if (!dob || !range || range.slugs.includes(catSlug)) return null;
   const fmt = (d: string) => d.split("-").reverse().join("-");
-  if (range.min && range.max) return `This fest is only for those born between ${fmt(range.min)} and ${fmt(range.max)}.`;
-  if (range.min) return `This fest is only for those born on or after ${fmt(range.min)}.`;
-  if (range.max) return `This fest is only for those born on or before ${fmt(range.max)}.`;
+  const name = (feastName ?? "").trim();
+  // "Literature Fest" already says fest; don't add a second one.
+  const fest = !name ? "This fest" : /\bfest$/i.test(name) ? `This ${name}` : `This ${name} fest`;
+  if (range.min && range.max) return `${fest} is only for those born between ${fmt(range.min)} and ${fmt(range.max)}.`;
+  if (range.min) return `${fest} is only for those born on or after ${fmt(range.min)}.`;
+  if (range.max) return `${fest} is only for those born on or before ${fmt(range.max)}.`;
   return "This date of birth doesn't fit any category in this fest.";
 }
