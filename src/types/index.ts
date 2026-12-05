@@ -149,6 +149,7 @@ export interface Participant {
   name: string;
   house_name: string | null;
   date_of_birth: string | null;
+  membership_number?: string | null;
   gender: string | null;
   category: string | null;
   competition_category_id: string | null;

@@ -354,7 +354,7 @@ export default function ParticipantsPage() {
 
   const [panelOpen, setPanelOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
-  const [form, setForm] = useState({ shakhaId: "", name: "", houseName: "", dob: "", gender: "", phone: "" });
+  const [form, setForm] = useState({ shakhaId: "", name: "", houseName: "", dob: "", membershipNumber: "", gender: "", phone: "" });
   const [selectedComps, setSelectedComps] = useState<string[]>([]);
   const [panelPhoto, setPanelPhoto] = useState<string | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -510,7 +510,7 @@ export default function ParticipantsPage() {
   // ── Individual panel ────────────────────────────────────────────────────
   function openCreate() {
     setEditId(null);
-    setForm({ shakhaId: "", name: "", houseName: "", dob: "", gender: "", phone: "" });
+    setForm({ shakhaId: "", name: "", houseName: "", dob: "", membershipNumber: "", gender: "", phone: "" });
     setSelectedComps([]);
     setPanelPhoto(null);
     setSelectedTeams([]);
@@ -527,6 +527,7 @@ export default function ParticipantsPage() {
       name: p.name,
       houseName: p.house_name ?? "",
       dob: p.date_of_birth ?? "",
+      membershipNumber: p.membership_number ?? "",
       gender: p.gender ?? "",
       phone: p.phone ?? "",
     });
@@ -643,6 +644,7 @@ export default function ParticipantsPage() {
           name: form.name,
           houseName: form.houseName,
           dob: form.dob,
+          membershipNumber: form.membershipNumber,
           gender: form.gender,
           phone: form.phone,
           feastCompetitionIds: selectedComps,
@@ -656,6 +658,7 @@ export default function ParticipantsPage() {
           name: form.name,
           houseName: form.houseName,
           dob: form.dob,
+          membershipNumber: form.membershipNumber,
           gender: form.gender,
           phone: form.phone,
           feastCompetitionIds: selectedComps,
@@ -727,12 +730,12 @@ export default function ParticipantsPage() {
   // this is purely to unblock team member selection) and slots them
   // straight into the eligible list + the team roster.
   const [quickAddOpen, setQuickAddOpen] = useState(false);
-  const [quickAddForm, setQuickAddForm] = useState({ name: "", houseName: "", dob: "" });
+  const [quickAddForm, setQuickAddForm] = useState({ name: "", houseName: "", dob: "", membershipNumber: "" });
   const [quickAddError, setQuickAddError] = useState<string | null>(null);
   const [quickAddSaving, setQuickAddSaving] = useState(false);
 
   function openQuickAdd() {
-    setQuickAddForm({ name: "", houseName: "", dob: "" });
+    setQuickAddForm({ name: "", houseName: "", dob: "", membershipNumber: "" });
     setQuickAddError(null);
     setQuickAddOpen(true);
   }
@@ -751,6 +754,7 @@ export default function ParticipantsPage() {
       name: quickAddForm.name,
       houseName: quickAddForm.houseName,
       dob: quickAddForm.dob,
+      membershipNumber: quickAddForm.membershipNumber,
       gender: "",
       feastCompetitionIds: [],
     });
@@ -1341,6 +1345,10 @@ export default function ParticipantsPage() {
                     </div>
                   </div>
                   <div>
+                    <label htmlFor="reg-membership" className="reg-field-label">Membership number</label>
+                    <input id="reg-membership" className="input" placeholder="Optional" value={form.membershipNumber} onChange={(e) => setForm({ ...form, membershipNumber: e.target.value })} />
+                  </div>
+                  <div>
                     <label htmlFor="reg-phone" className="reg-field-label">Phone</label>
                     <input id="reg-phone" className="input" placeholder="Phone number" type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
                   </div>
@@ -1560,6 +1568,7 @@ export default function ParticipantsPage() {
                     <input className="input" placeholder="Name" value={quickAddForm.name} onChange={(e) => setQuickAddForm({ ...quickAddForm, name: e.target.value })} />
                     <input className="input" placeholder="House Name" value={quickAddForm.houseName} onChange={(e) => setQuickAddForm({ ...quickAddForm, houseName: e.target.value })} />
                     <input type="date" className="input" value={quickAddForm.dob} onChange={(e) => setQuickAddForm({ ...quickAddForm, dob: e.target.value })} />
+                    <input className="input" placeholder="Membership number (optional)" value={quickAddForm.membershipNumber} onChange={(e) => setQuickAddForm({ ...quickAddForm, membershipNumber: e.target.value })} />
                     {quickAddError && <p className="text-xs text-red-600">{quickAddError}</p>}
                     <div className="flex gap-2">
                       <button onClick={() => setQuickAddOpen(false)} className="flex-1 rounded-lg border border-neutral-300 py-1.5 text-xs font-semibold">Cancel</button>

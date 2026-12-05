@@ -181,7 +181,7 @@ export function FeastRegister({ slug }: { slug: string }) {
   const [step, setStep] = useState(0);
   const [serverError, setServerError] = useState("");
   const { busy: submitting, run } = useSubmitLock(setServerError);
-  const [form, setForm] = useState({ name: "", houseName: "", dob: "", gender: "", phone: "" });
+  const [form, setForm] = useState({ name: "", houseName: "", dob: "", membershipNumber: "", gender: "", phone: "" });
   const [picked, setPicked] = useState<string[]>([]);
   const [pickedTeams, setPickedTeams] = useState<string[]>([]);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -255,6 +255,7 @@ export function FeastRegister({ slug }: { slug: string }) {
         name: form.name,
         houseName: form.houseName,
         dob: form.dob,
+        membershipNumber: form.membershipNumber,
         gender: form.gender,
         phone: form.phone,
         feastCompetitionIds: picked,
@@ -315,6 +316,7 @@ export function FeastRegister({ slug }: { slug: string }) {
         )}
         {form.houseName && <SummaryRow label={feast.houseLabel} value={form.houseName} />}
         {form.dob && <SummaryRow label="Date of Birth" value={form.dob} />}
+        {form.membershipNumber && <SummaryRow label="Membership No." value={form.membershipNumber} />}
         {catSlug && <SummaryRow label="Category" value={CATEGORY_LABELS[catSlug] ?? catSlug} color={CATEGORY_COLORS[catSlug]} />}
         {form.gender && <SummaryRow label="Gender" value={form.gender.charAt(0).toUpperCase() + form.gender.slice(1)} />}
         {form.phone && <SummaryRow label="Phone" value={form.phone} />}
@@ -356,6 +358,7 @@ export function FeastRegister({ slug }: { slug: string }) {
             <TextField label={feast.houseLabel} value={form.houseName} onChange={(v) => set("houseName", v)} placeholder={feast.houseLabel} />
             {feast.requiresDob && <DateField label="Date of Birth" value={form.dob} onChange={(v) => set("dob", v)} min={dobRange?.min} max={dobRange?.max} invalid={!!dobError} />}
             {feast.requiresDob && <CategoryPill slug={catSlug} error={dobError} />}
+            <TextField label="Membership Number (optional)" value={form.membershipNumber} onChange={(v) => set("membershipNumber", v)} placeholder="Membership number" />
             <GenderPicker value={form.gender} onChange={(v) => set("gender", v)} />
             <TextField label="Phone (optional)" value={form.phone} onChange={(v) => set("phone", v.replace(/\D/g, "").slice(0, 10))} placeholder="10-digit mobile" type="tel" icon={Phone} />
             {adminScope?.level === "shakha" && adminShakha && (
@@ -474,6 +477,7 @@ export function FeastRegister({ slug }: { slug: string }) {
             </div>
             {[
               ["Name", form.name], [feast.houseLabel, form.houseName || "—"], ...(feast.requiresDob ? [["Date of Birth", form.dob]] : []),
+              ...(form.membershipNumber ? [["Membership No.", form.membershipNumber]] : []),
               ["Gender", form.gender.charAt(0).toUpperCase() + form.gender.slice(1)],
               ["Category", CATEGORY_LABELS[catSlug] || "—"], ["Shakha", adminShakha?.name ?? "—"],
               ...lineageCols.map((c) => [c.label, lineage(adminShakha?.id)[c.key]]),

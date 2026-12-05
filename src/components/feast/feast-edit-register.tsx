@@ -28,7 +28,7 @@ export function FeastEditRegister({ slug, participantId }: { slug: string; parti
   // Save and delete share one lock: neither can start while the other runs.
   const { busy: submitting, run } = useSubmitLock(setServerError);
   const [busyLabel, setBusyLabel] = useState("Saving changes…");
-  const [form, setForm] = useState({ name: "", houseName: "", dob: "", gender: "", phone: "" });
+  const [form, setForm] = useState({ name: "", houseName: "", dob: "", membershipNumber: "", gender: "", phone: "" });
   const [picked, setPicked] = useState<string[]>([]);
   // Team events they're on when the page opened, and what's picked now.
   const [onTeams, setOnTeams] = useState<string[]>([]);
@@ -67,6 +67,7 @@ export function FeastEditRegister({ slug, participantId }: { slug: string; parti
           name: p.name,
           houseName: p.house_name ?? "",
           dob: p.date_of_birth ?? "",
+          membershipNumber: p.membership_number ?? "",
           gender: normGender(p.gender) ?? "",
           phone: p.phone ?? "",
         });
@@ -128,6 +129,7 @@ export function FeastEditRegister({ slug, participantId }: { slug: string; parti
         name: form.name,
         houseName: form.houseName,
         dob: form.dob,
+        membershipNumber: form.membershipNumber,
         gender: form.gender,
         phone: form.phone,
         feastCompetitionIds: picked,
@@ -185,6 +187,7 @@ export function FeastEditRegister({ slug, participantId }: { slug: string; parti
             <TextField label={feast.houseLabel} value={form.houseName} onChange={(v) => set("houseName", v)} placeholder={feast.houseLabel} />
             {feast.requiresDob && <DateField label="Date of Birth" value={form.dob} onChange={(v) => { set("dob", v); setPicked([]); }} min={dobRange?.min} max={dobRange?.max} invalid={!!dobError} />}
             {feast.requiresDob && <CategoryPill slug={catSlug} error={dobError} />}
+            <TextField label="Membership Number (optional)" value={form.membershipNumber} onChange={(v) => set("membershipNumber", v)} placeholder="Membership number" />
             <GenderPicker value={form.gender} onChange={(v) => { set("gender", v); setPicked([]); }} />
             <TextField label="Phone (optional)" value={form.phone} onChange={(v) => set("phone", v.replace(/\D/g, "").slice(0, 10))} placeholder="10-digit mobile" type="tel" />
             {adminScope && pickerHierarchy && (

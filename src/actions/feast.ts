@@ -100,6 +100,7 @@ export interface RegInput {
   name: string;
   houseName?: string;
   dob: string;
+  membershipNumber?: string;
   gender: string;
   phone?: string;
   feastCompetitionIds: string[];
@@ -171,6 +172,7 @@ export async function registerParticipant(input: RegInput): Promise<RegOutput | 
         name: input.name,
         house_name: input.houseName || null,
         date_of_birth: input.dob || null,
+        membership_number: input.membershipNumber?.trim() || null,
         gender: input.gender,
         competition_category_id: category?.id ?? null,
         phone: input.phone || null,
@@ -210,6 +212,7 @@ export interface AdminRegInput {
   name: string;
   houseName?: string;
   dob: string;
+  membershipNumber?: string;
   gender: string;
   phone?: string;
   feastCompetitionIds: string[];
@@ -262,6 +265,7 @@ export async function createParticipantAdmin(
         name: input.name,
         house_name: input.houseName || null,
         date_of_birth: input.dob || null,
+        membership_number: input.membershipNumber?.trim() || null,
         gender: input.gender,
         competition_category_id: category?.id ?? null,
         phone: input.phone || null,
@@ -335,6 +339,7 @@ export interface UpdateInput {
   name: string;
   houseName?: string;
   dob: string;
+  membershipNumber?: string;
   gender: string;
   phone?: string;
   // Omitted when saving personal details from a team roster.
@@ -458,6 +463,8 @@ export async function updateParticipant(input: UpdateInput): Promise<{ error?: s
         gender: input.gender,
         competition_category_id: category?.id ?? null,
         phone: input.phone || null,
+        // Omitted = keep (team roster edits don't send it).
+        ...(input.membershipNumber !== undefined ? { membership_number: input.membershipNumber.trim() || null } : {}),
         ...(photo.value !== undefined ? { photo_url: photo.value } : {}),
         ...(moving ? { shakha_id: shakhaId } : {}),
       })

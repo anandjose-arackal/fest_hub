@@ -14,7 +14,7 @@ import { DateField, GenderPicker, TextField } from "./feast-register";
 import { ParticipantPhotoField } from "./participant-photo-field";
 
 export interface TeamPerson { id: string; name: string; houseName: string | null; regNo: string | null; shakhaId: string }
-interface NewPerson { name: string; houseName: string; dob: string; gender: string; phone: string; shakhaId: string; photoUrl: string | null }
+interface NewPerson { name: string; houseName: string; dob: string; membershipNumber: string; gender: string; phone: string; shakhaId: string; photoUrl: string | null }
 
 const norm = (s: string | null | undefined) => (s ?? "").toLowerCase().trim();
 const MAX_LIST = 40;
@@ -58,7 +58,7 @@ export function AddMemberPanel({ feast, candidates, full, maxTeam, scopeShakhas,
   }
 
   function openNew() {
-    setDraft({ name: query.trim(), houseName: "", dob: "", gender: defaultGender === "boy" || defaultGender === "girl" ? defaultGender : "", phone: "", shakhaId: scopeShakhas.length === 1 ? scopeShakhas[0].id : "", photoUrl: null });
+    setDraft({ name: query.trim(), houseName: "", dob: "", membershipNumber: "", gender: defaultGender === "boy" || defaultGender === "girl" ? defaultGender : "", phone: "", shakhaId: scopeShakhas.length === 1 ? scopeShakhas[0].id : "", photoUrl: null });
     setSearching(false);
     setError("");
   }
@@ -70,7 +70,7 @@ export function AddMemberPanel({ feast, candidates, full, maxTeam, scopeShakhas,
     try {
       const res = await createParticipantAdmin({
         feastId: feast.id, shakhaId: draft.shakhaId, name: draft.name.trim(), houseName: draft.houseName.trim(),
-        dob: draft.dob, gender: draft.gender, phone: draft.phone || undefined, feastCompetitionIds: [], photoUrl: draft.photoUrl,
+        dob: draft.dob, membershipNumber: draft.membershipNumber, gender: draft.gender, phone: draft.phone || undefined, feastCompetitionIds: [], photoUrl: draft.photoUrl,
       });
       if (res.error || !res.participantId) {
         setError(res.error ?? "Couldn't register the participant.");
@@ -95,6 +95,7 @@ export function AddMemberPanel({ feast, candidates, full, maxTeam, scopeShakhas,
         <TextField label="Full Name" placeholder="Participant name" value={draft.name} onChange={(name) => setDraft({ ...draft, name })} />
         <TextField label={feast.houseLabel} placeholder={feast.houseLabel} value={draft.houseName} onChange={(houseName) => setDraft({ ...draft, houseName })} />
         {feast.requiresDob && <DateField label="Date of Birth" value={draft.dob} onChange={(dob) => setDraft({ ...draft, dob })} />}
+        <TextField label="Membership Number (optional)" placeholder="Membership number" value={draft.membershipNumber} onChange={(membershipNumber) => setDraft({ ...draft, membershipNumber })} />
         <GenderPicker value={draft.gender} onChange={(gender) => setDraft({ ...draft, gender })} />
         <TextField label="Phone (optional)" placeholder="10-digit mobile" type="tel" value={draft.phone} onChange={(phone) => setDraft({ ...draft, phone: phone.replace(/\D/g, "").slice(0, 10) })} />
         {multi && (
