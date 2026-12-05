@@ -151,6 +151,7 @@ export async function registerParticipant(input: RegInput): Promise<RegOutput | 
     const { data: feast, error: feastErr } = feastResult;
     if (feastErr || !feast) return { error: "Fest not found." };
     if (feast.requires_dob && !input.dob) return { error: "Date of birth is required." };
+    if (!input.membershipNumber?.trim()) return { error: "Membership number is required." };
     const category = await resolveFeastCategory(admin, feast.id, input.dob, feast.requires_dob, feast.name);
     if ("error" in category) return { error: category.error };
 
@@ -237,6 +238,7 @@ export async function createParticipantAdmin(
     const { data: feast } = await admin.from("feasts").select("name, requires_dob").eq("id", input.feastId).single();
     if (!feast) return { error: "Fest not found." };
     if (feast.requires_dob && !input.dob) return { error: "Date of birth is required." };
+    if (!input.membershipNumber?.trim()) return { error: "Membership number is required." };
     const category = await resolveFeastCategory(admin, input.feastId, input.dob, feast.requires_dob, feast.name);
     if ("error" in category) return { error: category.error };
 
@@ -370,6 +372,8 @@ export async function updateParticipant(input: UpdateInput): Promise<{ error?: s
     const { data: feast } = await admin.from("feasts").select("name, requires_dob").eq("id", existing.feast_id).single();
     if (!feast) return { error: "Fest not found." };
     if (feast.requires_dob && !input.dob) return { error: "Date of birth is required." };
+    // Omitted = keep the stored value (some edit forms don't carry it); sent = required.
+    if (input.membershipNumber !== undefined && !input.membershipNumber.trim()) return { error: "Membership number is required." };
     const category = await resolveFeastCategory(admin, existing.feast_id, input.dob, feast.requires_dob, feast.name);
     if ("error" in category) return { error: category.error };
     const denied = await checkShakhaAccess(auth, [existing.shakha_id]);
@@ -463,8 +467,7 @@ export async function updateParticipant(input: UpdateInput): Promise<{ error?: s
         gender: input.gender,
         competition_category_id: category?.id ?? null,
         phone: input.phone || null,
-        // Omitted = keep (team roster edits don't send it).
-        ...(input.membershipNumber !== undefined ? { membership_number: input.membershipNumber.trim() || null } : {}),
+        ...(input.membershipNumber !== undefined ? { membership_number: input.membershipNumber.trim() } : {}),
         ...(photo.value !== undefined ? { photo_url: photo.value } : {}),
         ...(moving ? { shakha_id: shakhaId } : {}),
       })

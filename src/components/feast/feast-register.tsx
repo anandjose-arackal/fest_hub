@@ -243,7 +243,7 @@ export function FeastRegister({ slug }: { slug: string }) {
     return () => { cancelled = true; };
   }, [adminShakha, feast]);
 
-  const step1ok = !!(form.name.trim() && (form.dob || feast?.requiresDob === false) && !dobError && form.gender && adminShakha);
+  const step1ok = !!(form.name.trim() && form.membershipNumber.trim() && (form.dob || feast?.requiresDob === false) && !dobError && form.gender && adminShakha);
 
   function submit() {
     if (!feast) return;
@@ -358,7 +358,7 @@ export function FeastRegister({ slug }: { slug: string }) {
             <TextField label={feast.houseLabel} value={form.houseName} onChange={(v) => set("houseName", v)} placeholder={feast.houseLabel} />
             {feast.requiresDob && <DateField label="Date of Birth" value={form.dob} onChange={(v) => set("dob", v)} min={dobRange?.min} max={dobRange?.max} invalid={!!dobError} />}
             {feast.requiresDob && <CategoryPill slug={catSlug} error={dobError} />}
-            <TextField label="Membership Number (optional)" value={form.membershipNumber} onChange={(v) => set("membershipNumber", v)} placeholder="Membership number" />
+            <TextField label="Membership Number" value={form.membershipNumber} onChange={(v) => set("membershipNumber", v)} placeholder="Membership number" />
             <GenderPicker value={form.gender} onChange={(v) => set("gender", v)} />
             <TextField label="Phone (optional)" value={form.phone} onChange={(v) => set("phone", v.replace(/\D/g, "").slice(0, 10))} placeholder="10-digit mobile" type="tel" icon={Phone} />
             {adminScope?.level === "shakha" && adminShakha && (

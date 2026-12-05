@@ -630,7 +630,7 @@ export default function ParticipantsPage() {
   }
 
   async function handleSaveParticipant() {
-    if (!form.name.trim() || (selectedFeast?.requires_dob !== false && !form.dob) || !form.gender || !form.shakhaId) {
+    if (!form.name.trim() || !form.membershipNumber.trim() || (selectedFeast?.requires_dob !== false && !form.dob) || !form.gender || !form.shakhaId) {
       setPanelError("Fill in the required participant fields.");
       return;
     }
@@ -742,8 +742,8 @@ export default function ParticipantsPage() {
 
   async function handleQuickAddParticipant() {
     if (!teamForm.shakhaId) return;
-    if (!quickAddForm.name.trim() || !quickAddForm.dob) {
-      setQuickAddError("Name and DOB are required.");
+    if (!quickAddForm.name.trim() || !quickAddForm.dob || !quickAddForm.membershipNumber.trim()) {
+      setQuickAddError("Name, DOB and membership number are required.");
       return;
     }
     setQuickAddSaving(true);
@@ -1345,8 +1345,8 @@ export default function ParticipantsPage() {
                     </div>
                   </div>
                   <div>
-                    <label htmlFor="reg-membership" className="reg-field-label">Membership number</label>
-                    <input id="reg-membership" className="input" placeholder="Optional" value={form.membershipNumber} onChange={(e) => setForm({ ...form, membershipNumber: e.target.value })} />
+                    <label htmlFor="reg-membership" className="reg-field-label">Membership number <span className="text-red-500">*</span></label>
+                    <input id="reg-membership" className="input" placeholder="Membership number" value={form.membershipNumber} onChange={(e) => setForm({ ...form, membershipNumber: e.target.value })} />
                   </div>
                   <div>
                     <label htmlFor="reg-phone" className="reg-field-label">Phone</label>
@@ -1568,7 +1568,7 @@ export default function ParticipantsPage() {
                     <input className="input" placeholder="Name" value={quickAddForm.name} onChange={(e) => setQuickAddForm({ ...quickAddForm, name: e.target.value })} />
                     <input className="input" placeholder="House Name" value={quickAddForm.houseName} onChange={(e) => setQuickAddForm({ ...quickAddForm, houseName: e.target.value })} />
                     <input type="date" className="input" value={quickAddForm.dob} onChange={(e) => setQuickAddForm({ ...quickAddForm, dob: e.target.value })} />
-                    <input className="input" placeholder="Membership number (optional)" value={quickAddForm.membershipNumber} onChange={(e) => setQuickAddForm({ ...quickAddForm, membershipNumber: e.target.value })} />
+                    <input className="input" placeholder="Membership number" value={quickAddForm.membershipNumber} onChange={(e) => setQuickAddForm({ ...quickAddForm, membershipNumber: e.target.value })} />
                     {quickAddError && <p className="text-xs text-red-600">{quickAddError}</p>}
                     <div className="flex gap-2">
                       <button onClick={() => setQuickAddOpen(false)} className="flex-1 rounded-lg border border-neutral-300 py-1.5 text-xs font-semibold">Cancel</button>

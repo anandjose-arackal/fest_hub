@@ -88,14 +88,14 @@ export function AddMemberPanel({ feast, candidates, full, maxTeam, scopeShakhas,
   if (full && !draft) return <p className="mt-2 text-[12px]" style={{ color: theme.faint }}>Team is full ({maxTeam} members).</p>;
 
   if (draft) {
-    const valid = draft.name.trim() && draft.gender && draft.shakhaId && (!feast.requiresDob || draft.dob);
+    const valid = draft.name.trim() && draft.membershipNumber.trim() && draft.gender && draft.shakhaId && (!feast.requiresDob || draft.dob);
     return (
       <section aria-label="New participant" className="mt-3 rounded-xl p-3" style={{ background: "var(--fp-input)", border: `1px solid ${theme.hairline}` }}>
         <p className="mb-2 text-[13px] font-bold" style={{ color: theme.text }}>New participant</p>
         <TextField label="Full Name" placeholder="Participant name" value={draft.name} onChange={(name) => setDraft({ ...draft, name })} />
         <TextField label={feast.houseLabel} placeholder={feast.houseLabel} value={draft.houseName} onChange={(houseName) => setDraft({ ...draft, houseName })} />
         {feast.requiresDob && <DateField label="Date of Birth" value={draft.dob} onChange={(dob) => setDraft({ ...draft, dob })} />}
-        <TextField label="Membership Number (optional)" placeholder="Membership number" value={draft.membershipNumber} onChange={(membershipNumber) => setDraft({ ...draft, membershipNumber })} />
+        <TextField label="Membership Number" placeholder="Membership number" value={draft.membershipNumber} onChange={(membershipNumber) => setDraft({ ...draft, membershipNumber })} />
         <GenderPicker value={draft.gender} onChange={(gender) => setDraft({ ...draft, gender })} />
         <TextField label="Phone (optional)" placeholder="10-digit mobile" type="tel" value={draft.phone} onChange={(phone) => setDraft({ ...draft, phone: phone.replace(/\D/g, "").slice(0, 10) })} />
         {multi && (

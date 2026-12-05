@@ -134,7 +134,7 @@ export function FeastEditTeam({ slug, teamId }: { slug: string; teamId: string }
   function saveMember() {
     if (!memberDraft || !canEditMembers || photoBusy) return;
     const name = memberDraft.name.trim();
-    if (!name || (feast.requires_dob && !memberDraft.dob)) return;
+    if (!name || !memberDraft.membershipNumber.trim() || (feast.requires_dob && !memberDraft.dob)) return;
     run(async () => {
       setBusyLabel("Saving participant details…");
       setServerError("");
@@ -222,13 +222,13 @@ export function FeastEditTeam({ slug, teamId }: { slug: string; teamId: string }
                   <TextField label="Full Name" placeholder="Participant name" value={memberDraft.name} onChange={(name) => changeMember({ name })} />
                   <TextField label={feast.house_label} placeholder={feast.house_label} value={memberDraft.houseName} onChange={(houseName) => changeMember({ houseName })} />
                   {feast.requires_dob && <DateField label="Date of Birth" value={memberDraft.dob} onChange={(dob) => changeMember({ dob })} />}
-                  <TextField label="Membership Number (optional)" placeholder="Membership number" value={memberDraft.membershipNumber} onChange={(membershipNumber) => changeMember({ membershipNumber })} />
+                  <TextField label="Membership Number" placeholder="Membership number" value={memberDraft.membershipNumber} onChange={(membershipNumber) => changeMember({ membershipNumber })} />
                   <GenderPicker value={memberDraft.gender} onChange={(gender) => changeMember({ gender })} />
                   <TextField label="Phone (optional)" placeholder="10-digit mobile" type="tel" value={memberDraft.phone} onChange={(phone) => changeMember({ phone: phone.replace(/\D/g, "").slice(0, 10) })} />
                   {feast.collect_photos !== false && <ParticipantPhotoField feastId={feast.id} value={memberDraft.photoUrl} onChange={(photoUrl) => changeMember({ photoUrl })} onBusyChange={setPhotoBusy} personName={memberDraft.name} />}
                   {serverError && <p role="alert" className="mt-2 text-xs text-[var(--fp-warn)]">{serverError}</p>}
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <GlowBtn variant="primary" disabled={!canEditMembers || submitting || photoBusy || !memberDraft.name.trim() || (feast.requires_dob && !memberDraft.dob)} onClick={saveMember}>Save participant</GlowBtn>
+                    <GlowBtn variant="primary" disabled={!canEditMembers || submitting || photoBusy || !memberDraft.name.trim() || !memberDraft.membershipNumber.trim() || (feast.requires_dob && !memberDraft.dob)} onClick={saveMember}>Save participant</GlowBtn>
                     <button type="button" disabled={submitting || photoBusy} onClick={() => { setMemberDraft(null); setServerError(""); }} className="rounded-lg px-3 text-sm font-semibold text-[var(--fp-ink)]">Cancel</button>
                   </div>
                 </section>

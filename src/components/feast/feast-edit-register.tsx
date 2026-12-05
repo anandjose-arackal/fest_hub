@@ -117,7 +117,7 @@ export function FeastEditRegister({ slug, participantId }: { slug: string; parti
   const toggleTeam = (c: FeastCompetitionUI) =>
     setPickedTeams((p) => (p.includes(c.id) ? p.filter((x) => x !== c.id) : (teamCounts[c.id] ?? 0) >= (c.maxTeamSize ?? DEFAULT_MAX_TEAM_MEMBERS) ? p : [...p, c.id]));
 
-  const step1ok = !!(form.name.trim() && (form.dob || feast?.requiresDob === false) && !dobError && form.gender && (shakhaId || !pickerHierarchy));
+  const step1ok = !!(form.name.trim() && form.membershipNumber.trim() && (form.dob || feast?.requiresDob === false) && !dobError && form.gender && (shakhaId || !pickerHierarchy));
   const step2ok = picked.length + pickedTeams.length > 0;
 
   function submit() {
@@ -187,7 +187,7 @@ export function FeastEditRegister({ slug, participantId }: { slug: string; parti
             <TextField label={feast.houseLabel} value={form.houseName} onChange={(v) => set("houseName", v)} placeholder={feast.houseLabel} />
             {feast.requiresDob && <DateField label="Date of Birth" value={form.dob} onChange={(v) => { set("dob", v); setPicked([]); }} min={dobRange?.min} max={dobRange?.max} invalid={!!dobError} />}
             {feast.requiresDob && <CategoryPill slug={catSlug} error={dobError} />}
-            <TextField label="Membership Number (optional)" value={form.membershipNumber} onChange={(v) => set("membershipNumber", v)} placeholder="Membership number" />
+            <TextField label="Membership Number" value={form.membershipNumber} onChange={(v) => set("membershipNumber", v)} placeholder="Membership number" />
             <GenderPicker value={form.gender} onChange={(v) => { set("gender", v); setPicked([]); }} />
             <TextField label="Phone (optional)" value={form.phone} onChange={(v) => set("phone", v.replace(/\D/g, "").slice(0, 10))} placeholder="10-digit mobile" type="tel" />
             {adminScope && pickerHierarchy && (
