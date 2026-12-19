@@ -33,10 +33,10 @@ export function feastPosterSubtitle(feast: { type: string }): string | null {
   return FEAST_TYPE_POSTER_SUBTITLE[feast.type] ?? null;
 }
 
-// "F1405" — no feast-specific prefix (an earlier "F5848-1405" format carried
-// a slice of the feast UUID). registration_number is unique across every
+// "405" — no prefix (earlier formats were "F1405" and "F5848-1405", the
+// latter with a slice of the feast UUID). registration_number is unique across every
 // feast, so next_reg_number() hands out n from one counter shared by all
 // feasts in the database instead of one per feast.
 export function formatRegNumber(n: number): string {
-  return `F${n}`;
+  return String(n);
 }

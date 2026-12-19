@@ -860,7 +860,7 @@ update _imp_person set participant_id = gen_random_uuid(), is_new = true where p
 -- New participants. Uses the sheet's own DOB when given; otherwise a
 -- placeholder inside its category's own cut-offs (competition_categories is
 -- the single source of truth). Registration numbers follow
--- createParticipantAdmin(): 'F' || next_reg_number(feast) (formatRegNumber()).
+-- createParticipantAdmin(): next_reg_number(feast)::text (formatRegNumber()).
 insert into participants
   (id, feast_id, shakha_id, name, house_name, date_of_birth, gender, competition_category_id, phone, registration_number)
 select
@@ -874,7 +874,7 @@ select
     end
   ),
   i.gender, cc.id, i.phone,
-  'F' || next_reg_number(${F})
+  next_reg_number(${F})::text
 from _imp_person i
 join competition_categories cc on cc.slug = i.category_slug
 where i.is_new

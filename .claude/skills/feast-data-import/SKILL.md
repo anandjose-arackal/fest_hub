@@ -295,7 +295,7 @@ A competition whose entries all carry a `score` skips the buckets. Those
 marks are written as `score × max_score / score_max`, and checked against
 `calcGrade()` and the dense ranking (no positions below 3 entries).
 
-**Registration numbers** follow `createParticipantAdmin()`: `'F' || next_reg_number(feast)` (e.g. `F1405`, `formatRegNumber()`), from one counter shared by every feast in the database.
+**Registration numbers** follow `createParticipantAdmin()`: `next_reg_number(feast)::text` (e.g. `405`, `formatRegNumber()`), from one counter shared by every feast in the database.
 `participated` is true for every non-absent row of a result sheet. Entry caps
 (per shakha, or per meghala/diocese at those hierarchy levels) are reported but
 not enforced. A team bigger than its competition's `max_team_size` (unset = 7,
