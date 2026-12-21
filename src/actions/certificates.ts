@@ -91,6 +91,8 @@ interface CompInfo {
   labelEn: string;
   /** Age category + gender only, e.g. "Sub Junior Boys". */
   categoryLabel: string;
+  /** categoryLabel with competition_categories.name_en (falls back to name), e.g. "Poombatta 1 Boys". */
+  categoryLabelEn: string;
 }
 
 function buildCompetitionLabel(name: string, gender: string | null, categoryName: string | null): string {
@@ -160,6 +162,7 @@ async function buildRosterRows(
       competitionNameEn: compInfo?.nameEn ?? "Competition",
       competitionLabelEn: compInfo?.labelEn ?? "Competition",
       categoryLabel: compInfo?.categoryLabel ?? "",
+      categoryLabelEn: compInfo?.categoryLabelEn ?? "",
       place: r.position,
       grade: r.grade as "A" | "B" | "C" | null,
       feastCompetitionId: r.feast_competition_id,
@@ -187,6 +190,7 @@ async function buildRosterRows(
         competitionNameEn: compInfo?.nameEn ?? "Competition",
         competitionLabelEn: compInfo?.labelEn ?? "Competition",
         categoryLabel: compInfo?.categoryLabel ?? "",
+        categoryLabelEn: compInfo?.categoryLabelEn ?? "",
         place: r.position,
         grade: r.grade as "A" | "B" | "C" | null,
         feastCompetitionId: r.feast_competition_id,
@@ -205,7 +209,7 @@ export async function getCertificateRoster(feastId: string): Promise<{ data?: Ce
 
   const { data: fcs, error: fcErr } = await admin
     .from("feast_competitions")
-    .select("id, competition:competitions(name, name_en, gender, competition_category:competition_categories(name))")
+    .select("id, competition:competitions(name, name_en, gender, competition_category:competition_categories(*))")
     .eq("feast_id", feastId)
     .eq("result_status", "published");
   if (fcErr) return { error: fcErr.message };
@@ -219,12 +223,14 @@ export async function getCertificateRoster(feastId: string): Promise<{ data?: Ce
     const nameEn = competition?.name_en || name;
     const gender = competition?.gender ?? null;
     const categoryName = category?.name ?? null;
+    const categoryNameEn = category?.name_en || categoryName;
     compInfoByFc.set(fc.id, {
       name,
       label: buildCompetitionLabel(name, gender, categoryName),
       nameEn,
       labelEn: buildCompetitionLabel(nameEn, gender, categoryName),
       categoryLabel: buildCompetitionLabel("", gender, categoryName),
+      categoryLabelEn: buildCompetitionLabel("", gender, categoryNameEn),
     });
   }
 
@@ -241,7 +247,7 @@ export async function getCertificateRosterForCompetition(feastCompetitionId: str
 
   const { data: fc, error: fcErr } = await admin
     .from("feast_competitions")
-    .select("id, competition:competitions(name, name_en, gender, competition_category:competition_categories(name))")
+    .select("id, competition:competitions(name, name_en, gender, competition_category:competition_categories(*))")
     .eq("id", feastCompetitionId)
     .single();
   if (fcErr || !fc) return { error: fcErr?.message ?? "Competition not found" };
@@ -252,8 +258,9 @@ export async function getCertificateRosterForCompetition(feastCompetitionId: str
   const nameEn = competition?.name_en || name;
   const gender = competition?.gender ?? null;
   const categoryName = category?.name ?? null;
+  const categoryNameEn = category?.name_en || categoryName;
   const compInfoByFc = new Map([
-    [fc.id, { name, label: buildCompetitionLabel(name, gender, categoryName), nameEn, labelEn: buildCompetitionLabel(nameEn, gender, categoryName), categoryLabel: buildCompetitionLabel("", gender, categoryName) }],
+    [fc.id, { name, label: buildCompetitionLabel(name, gender, categoryName), nameEn, labelEn: buildCompetitionLabel(nameEn, gender, categoryName), categoryLabel: buildCompetitionLabel("", gender, categoryName), categoryLabelEn: buildCompetitionLabel("", gender, categoryNameEn) }],
   ]);
 
   return buildRosterRows(admin, [fc.id], compInfoByFc);

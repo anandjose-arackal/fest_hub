@@ -35,6 +35,7 @@ export const PARAGRAPH_TOKENS: { token: string; label: string; source: Certifica
   { token: "competition_name", label: "Competition only", source: "competition_name" },
   { token: "competition_name_en", label: "Competition only (EN)", source: "competition_name_en" },
   { token: "category", label: "Category", source: "category" },
+  { token: "category_en", label: "Category (EN)", source: "category_en" },
 ];
 
 export const PARAGRAPH_DEFAULT_TEXT =
@@ -163,6 +164,7 @@ export function fieldContentForRow(field: CertificateField, row: CertificateRost
   if (field.type === "competition_name") return row.competitionName;
   if (field.type === "competition_name_en") return row.competitionNameEn;
   if (field.type === "category") return row.categoryLabel;
+  if (field.type === "category_en") return row.categoryLabelEn;
   if (field.type === "grade_text") return row.grade ?? "";
   if (field.type === "custom_text") return field.text ?? "";
   if (field.type === "paragraph") return paragraphSegmentsForRow(field, row).map((s) => s.text).join("");
