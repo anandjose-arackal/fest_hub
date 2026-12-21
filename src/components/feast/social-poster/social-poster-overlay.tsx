@@ -7,7 +7,7 @@ import { GlowBtn } from "../feast-shared";
 import { WhatsAppIcon } from "../whatsapp-icon";
 import { useOrgSettings } from "@/hooks/use-feast";
 import { SocialPoster, SOCIAL_POSTER_WIDTH, SOCIAL_POSTER_HEIGHT } from "./social-poster";
-import { StoryPoster, STORY_POSTER_WIDTH, STORY_POSTER_HEIGHT } from "./story-poster";
+import { StoryPoster, STORY_EMBLEM, STORY_POSTER_WIDTH, STORY_POSTER_HEIGHT } from "./story-poster";
 import { PhotoCropper } from "./photo-cropper";
 import { useSocialPosterGenerator } from "./use-social-poster-generator";
 import { ScaledPosterPreview } from "./scaled-poster-preview";
@@ -72,8 +72,7 @@ export function SocialPosterOverlay({ winner, onClose }: { winner: SocialPosterW
     setVideoError(null);
     setVideoProgress(0);
     try {
-      // No medal layer: the posters no longer show the medal.
-      const { blob, ext } = await recordStoryVideo(gen.posterRef.current, null, setVideoProgress);
+      const { blob, ext } = await recordStoryVideo(gen.posterRef.current, STORY_EMBLEM, setVideoProgress);
       const name = posterFilename(winner.competitionName, winner.winnerName).replace(/\.png$/, `.${ext}`);
       setVideo({ url: URL.createObjectURL(blob), file: new File([blob], name, { type: blob.type }) });
     } catch (e) {

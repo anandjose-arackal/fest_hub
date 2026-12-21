@@ -19,6 +19,9 @@ type Tier = "gold" | "silver" | "bronze";
 // org_settings when another org gets its own story art.
 const STORY_TITLE = "Festa Angeli";
 const STORY_TAGLINE = "Thirubala Sakhyam Kalolsavam";
+// Pontifical Association of the Holy Childhood emblem, top-left. The video
+// animates it in like the old medal (story-video.ts MEDAL uses the same box).
+export const STORY_EMBLEM = "/poster/story/emblem.png";
 
 const NAVY = "#141A3C";
 const RED = "#C3121F";
@@ -77,9 +80,9 @@ function Art({ src, fallback, style, videoLayer }: { src: string; fallback?: str
 export function StoryPoster({ org, rank, grade, winnerName, houseName, shakhaName, meghalaName, dioceseName, competitionName, categoryLabel, photoSrc }: StoryPosterProps) {
   const tier: Tier = rank ? RANK_TIER[rank] : grade ? GRADE_TIER[grade] : "gold";
   const [ribbonArt, setRibbonArt] = useState(true);
-  // No medal any more, so the header centres across the full width.
-  const headerLeft = 60;
-  const headerWidth = 960;
+  // The emblem takes the left column; the header sits to its right.
+  const headerLeft = 360;
+  const headerWidth = 680;
 
   const orgName = org.org_name_en || org.org_name_local || "";
   const titleSize = useFitFontSize(STORY_TITLE, headerWidth + 20, NAYANA, 700, 70, 240);
@@ -99,6 +102,9 @@ export function StoryPoster({ org, rank, grade, winnerName, houseName, shakhaNam
       {/* multiply: the art may ship on white instead of transparent */}
       <Art src="/poster/story/bottom.png" style={{ left: 0, bottom: 0, width: STORY_POSTER_WIDTH, height: "auto", mixBlendMode: "multiply" }} />
 
+
+      {/* Holy Childhood emblem */}
+      <Art videoLayer src={STORY_EMBLEM} style={{ left: 30, top: 70, width: 300, height: "auto", filter: "drop-shadow(0 12px 18px rgba(0,0,0,0.25))" }} />
 
       {/* Org logo + name */}
       <div style={{ position: "absolute", top: 80, left: headerLeft, width: headerWidth, display: "flex", alignItems: "center", justifyContent: "center", gap: 22 }}>

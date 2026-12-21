@@ -196,6 +196,10 @@ export function SocialPoster({ org, rank, grade, winnerName, shakhaName, meghala
         </div>
 
 
+        {/* Holy Childhood emblem where the medal used to hang off bg_main's rope */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/poster/story/emblem.png" alt="" crossOrigin="anonymous" style={{ position: "absolute", left: 772, top: 380, width: 240, height: "auto", pointerEvents: "none", filter: "drop-shadow(0 10px 14px rgba(0,0,0,.25))" }} />
+
         {/* Place + grade on bg.webp's maroon and gold brush strokes. Those
             strokes sit under the polaroid in bg.webp, so that strip of
             bg.webp is drawn again on top of it. */}

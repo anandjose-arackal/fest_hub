@@ -11,7 +11,9 @@ import {
 // are drawn here on top of / under it.
 
 // Must match story-poster.tsx's layout.
-const MEDAL = { left: 18, top: -70, width: 320 };
+// The Holy Childhood emblem (public/poster/story/emblem.png) drops in where the medal used to.
+// Must match the emblem layer in story-poster.tsx.
+const MEDAL = { left: 30, top: 70, width: 300 };
 const RIBBON = { x: 130, y: 1196, w: 820, h: 130 };
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
