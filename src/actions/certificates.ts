@@ -95,6 +95,10 @@ interface CompInfo {
   categoryLabelEn: string;
 }
 
+// English names for categories stored in Malayalam (Category (EN) certificate field).
+// shortcut: hard-coded by slug, no DB column; move to competition_categories.name_en if more are needed.
+const CATEGORY_NAME_EN: Record<string, string> = { poombatta_1: "Poombatta 1", poombatta_2: "Poombatta 2" };
+
 function buildCompetitionLabel(name: string, gender: string | null, categoryName: string | null): string {
   // Elder-category entrants are adults — "Boys"/"Girls" reads wrong for them,
   // so that category (any org's rename of it, e.g. "Elders") gets "Men"/"Women" instead.
@@ -209,7 +213,7 @@ export async function getCertificateRoster(feastId: string): Promise<{ data?: Ce
 
   const { data: fcs, error: fcErr } = await admin
     .from("feast_competitions")
-    .select("id, competition:competitions(name, name_en, gender, competition_category:competition_categories(*))")
+    .select("id, competition:competitions(name, name_en, gender, competition_category:competition_categories(name, slug))")
     .eq("feast_id", feastId)
     .eq("result_status", "published");
   if (fcErr) return { error: fcErr.message };
@@ -223,7 +227,7 @@ export async function getCertificateRoster(feastId: string): Promise<{ data?: Ce
     const nameEn = competition?.name_en || name;
     const gender = competition?.gender ?? null;
     const categoryName = category?.name ?? null;
-    const categoryNameEn = category?.name_en || categoryName;
+    const categoryNameEn = (category?.slug && CATEGORY_NAME_EN[category.slug]) || categoryName;
     compInfoByFc.set(fc.id, {
       name,
       label: buildCompetitionLabel(name, gender, categoryName),
@@ -247,7 +251,7 @@ export async function getCertificateRosterForCompetition(feastCompetitionId: str
 
   const { data: fc, error: fcErr } = await admin
     .from("feast_competitions")
-    .select("id, competition:competitions(name, name_en, gender, competition_category:competition_categories(*))")
+    .select("id, competition:competitions(name, name_en, gender, competition_category:competition_categories(name, slug))")
     .eq("id", feastCompetitionId)
     .single();
   if (fcErr || !fc) return { error: fcErr?.message ?? "Competition not found" };
@@ -258,7 +262,7 @@ export async function getCertificateRosterForCompetition(feastCompetitionId: str
   const nameEn = competition?.name_en || name;
   const gender = competition?.gender ?? null;
   const categoryName = category?.name ?? null;
-  const categoryNameEn = category?.name_en || categoryName;
+  const categoryNameEn = (category?.slug && CATEGORY_NAME_EN[category.slug]) || categoryName;
   const compInfoByFc = new Map([
     [fc.id, { name, label: buildCompetitionLabel(name, gender, categoryName), nameEn, labelEn: buildCompetitionLabel(nameEn, gender, categoryName), categoryLabel: buildCompetitionLabel("", gender, categoryName), categoryLabelEn: buildCompetitionLabel("", gender, categoryNameEn) }],
   ]);
