@@ -265,7 +265,7 @@ export interface OrgSettings {
   updated_at: string;
 }
 
-export type CertificateFieldType = "name" | "house_name" | "name_house" | "place" | "place_grade" | "place_grade_short" | "shakha" | "meghala" | "shakha_meghala" | "diocese" | "grade_text" | "grade_tick" | "competition" | "competition_en" | "image" | "custom_text" | "paragraph";
+export type CertificateFieldType = "name" | "house_name" | "name_house" | "place" | "place_grade" | "place_grade_short" | "shakha" | "meghala" | "shakha_meghala" | "diocese" | "grade_text" | "grade_tick" | "competition" | "competition_en" | "competition_name" | "category" | "image" | "custom_text" | "paragraph";
 
 export interface CertificateField {
   id: string;
@@ -323,6 +323,8 @@ export interface CertificateRosterRow {
   competitionNameEn: string;
   /** competitionNameEn prefixed with age category + gender, same convention as competitionLabel. */
   competitionLabelEn: string;
+  /** Age category + gender only, e.g. "Poombatta 1 Boys" — same wording as the prefix of competitionLabel. */
+  categoryLabel: string;
   place: number | null;
   grade: "A" | "B" | "C" | null;
   /** The item this certificate belongs to — printing marks it printed (feast_competition_prints). */

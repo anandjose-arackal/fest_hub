@@ -89,6 +89,8 @@ interface CompInfo {
   nameEn: string;
   /** nameEn prefixed with age category + gender, same convention as label. */
   labelEn: string;
+  /** Age category + gender only, e.g. "Sub Junior Boys". */
+  categoryLabel: string;
 }
 
 function buildCompetitionLabel(name: string, gender: string | null, categoryName: string | null): string {
@@ -157,6 +159,7 @@ async function buildRosterRows(
       competitionLabel: compInfo?.label ?? "Competition",
       competitionNameEn: compInfo?.nameEn ?? "Competition",
       competitionLabelEn: compInfo?.labelEn ?? "Competition",
+      categoryLabel: compInfo?.categoryLabel ?? "",
       place: r.position,
       grade: r.grade as "A" | "B" | "C" | null,
       feastCompetitionId: r.feast_competition_id,
@@ -183,6 +186,7 @@ async function buildRosterRows(
         competitionLabel: compInfo?.label ?? "Competition",
         competitionNameEn: compInfo?.nameEn ?? "Competition",
         competitionLabelEn: compInfo?.labelEn ?? "Competition",
+        categoryLabel: compInfo?.categoryLabel ?? "",
         place: r.position,
         grade: r.grade as "A" | "B" | "C" | null,
         feastCompetitionId: r.feast_competition_id,
@@ -220,6 +224,7 @@ export async function getCertificateRoster(feastId: string): Promise<{ data?: Ce
       label: buildCompetitionLabel(name, gender, categoryName),
       nameEn,
       labelEn: buildCompetitionLabel(nameEn, gender, categoryName),
+      categoryLabel: buildCompetitionLabel("", gender, categoryName),
     });
   }
 
@@ -248,7 +253,7 @@ export async function getCertificateRosterForCompetition(feastCompetitionId: str
   const gender = competition?.gender ?? null;
   const categoryName = category?.name ?? null;
   const compInfoByFc = new Map([
-    [fc.id, { name, label: buildCompetitionLabel(name, gender, categoryName), nameEn, labelEn: buildCompetitionLabel(nameEn, gender, categoryName) }],
+    [fc.id, { name, label: buildCompetitionLabel(name, gender, categoryName), nameEn, labelEn: buildCompetitionLabel(nameEn, gender, categoryName), categoryLabel: buildCompetitionLabel("", gender, categoryName) }],
   ]);
 
   return buildRosterRows(admin, [fc.id], compInfoByFc);
