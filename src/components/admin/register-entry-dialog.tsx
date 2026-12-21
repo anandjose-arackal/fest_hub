@@ -58,6 +58,7 @@ interface FestParticipant {
   registration_number: string | null;
   gender: string | null;
   date_of_birth: string | null;
+  membership_number?: string | null;
   phone: string | null;
   shakha_id: string | null;
   competition_category_id: string | null;
@@ -82,8 +83,8 @@ function norm(s: string | null | undefined) {
   return (s ?? "").trim().toLowerCase().replace(/\s+/g, " ");
 }
 
-type Form = { name: string; houseName: string; dob: string; gender: string; phone: string };
-const EMPTY_FORM: Form = { name: "", houseName: "", dob: "", gender: "", phone: "" };
+type Form = { name: string; houseName: string; dob: string; membershipNumber: string; gender: string; phone: string };
+const EMPTY_FORM: Form = { name: "", houseName: "", dob: "", membershipNumber: "", gender: "", phone: "" };
 
 export function RegisterEntryDialog({
   open,
@@ -216,7 +217,7 @@ export function RegisterEntryDialog({
 
   function openEdit(p: FestParticipant) {
     setEditId(p.id);
-    setEditForm({ name: p.name, houseName: p.house_name ?? "", dob: p.date_of_birth ?? "", gender: normGender(p.gender) || (p.gender ?? ""), phone: p.phone ?? "" });
+    setEditForm({ name: p.name, houseName: p.house_name ?? "", dob: p.date_of_birth ?? "", membershipNumber: p.membership_number ?? "", gender: normGender(p.gender) || (p.gender ?? ""), phone: p.phone ?? "" });
     setEditPhoto(p.photo_url ?? null);
     setEditItems(null);
     setError(null);
@@ -260,6 +261,7 @@ export function RegisterEntryDialog({
       editForm.name.trim() !== editing.name ||
       editForm.houseName.trim() !== (editing.house_name ?? "") ||
       editForm.dob !== (editing.date_of_birth ?? "") ||
+      editForm.membershipNumber.trim() !== (editing.membership_number ?? "") ||
       editForm.gender !== (normGender(editing.gender) || (editing.gender ?? "")) ||
       editForm.phone.trim() !== (editing.phone ?? "") ||
       editPhoto !== (editing.photo_url ?? null);
@@ -272,6 +274,8 @@ export function RegisterEntryDialog({
             name: editForm.name.trim(),
             houseName: editForm.houseName.trim(),
             dob: editForm.dob,
+            // Blank = keep the stored value (older entries may have none).
+            ...(editForm.membershipNumber.trim() ? { membershipNumber: editForm.membershipNumber.trim() } : {}),
             gender: editForm.gender,
             phone: editForm.phone.trim(),
             feastCompetitionIds: fcIds,
@@ -286,7 +290,7 @@ export function RegisterEntryDialog({
     if (changed && !detailsError) {
       setParticipants((prev) =>
         prev?.map((p) =>
-          p.id === editing.id ? { ...p, name, house_name: house || null, date_of_birth: editForm.dob, gender: editForm.gender, phone: editForm.phone.trim() || null, photo_url: editPhoto } : p
+          p.id === editing.id ? { ...p, name, house_name: house || null, date_of_birth: editForm.dob, membership_number: editForm.membershipNumber.trim() || p.membership_number, gender: editForm.gender, phone: editForm.phone.trim() || null, photo_url: editPhoto } : p
         ) ?? prev
       );
     }
@@ -317,8 +321,8 @@ export function RegisterEntryDialog({
 
   async function saveNew() {
     if (saving) return;
-    if (!newShakhaId || !newForm.name.trim() || !newForm.dob || !newForm.gender) {
-      setError("Shakha, name, date of birth and gender are required.");
+    if (!newShakhaId || !newForm.name.trim() || !newForm.dob || !newForm.membershipNumber.trim() || !newForm.gender) {
+      setError("Shakha, name, date of birth, membership number and gender are required.");
       return;
     }
     setSaving(true);
@@ -329,6 +333,7 @@ export function RegisterEntryDialog({
       name: newForm.name.trim(),
       houseName: newForm.houseName.trim(),
       dob: newForm.dob,
+      membershipNumber: newForm.membershipNumber.trim(),
       gender: newForm.gender,
       phone: newForm.phone.trim(),
       feastCompetitionIds: [target.id],
@@ -347,6 +352,7 @@ export function RegisterEntryDialog({
       registration_number: res.regNo ?? null,
       gender: newForm.gender,
       date_of_birth: newForm.dob,
+      membership_number: newForm.membershipNumber.trim(),
       phone: newForm.phone.trim() || null,
       shakha_id: newShakhaId,
       competition_category_id: categories.find((c) => c.slug === getCategorySlug(newForm.dob, categories))?.id ?? null,
@@ -713,6 +719,10 @@ function PersonFields({ form, onChange }: { form: Form; onChange: (f: Form) => v
           <option value="boy">Boy</option>
           <option value="girl">Girl</option>
         </select>
+      </label>
+      <label className="sm:col-span-2">
+        <span className={LABEL}>Membership number <span className="text-red-500">*</span></span>
+        <input className={INPUT} value={form.membershipNumber} onChange={(e) => set({ membershipNumber: e.target.value })} placeholder="Membership number" />
       </label>
       <label className="sm:col-span-2">
         <span className={LABEL}>Phone</span>
