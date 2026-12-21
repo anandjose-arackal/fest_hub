@@ -36,7 +36,6 @@ const INK = "#2B211B";
 const HEADING_PREFIX = "രൂപത";
 
 const RANK_LABEL: Record<1 | 2 | 3, string> = { 1: "First", 2: "Second", 3: "Third" };
-const RANK_MEDAL: Record<1 | 2 | 3, string> = { 1: "/poster/share/g_medal.png", 2: "/poster/share/s_medal.png", 3: "/poster/share/b_medal.png" };
 
 // frame.webp is placed at its native size; the photo hole's corners were
 // measured in its pixels (edge lines fitted to the dark hole, then
@@ -196,9 +195,6 @@ export function SocialPoster({ org, rank, grade, winnerName, shakhaName, meghala
           </div>
         </div>
 
-        {/* Medal hanging off bg_main's rope */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={RANK_MEDAL[rank]} alt="" crossOrigin="anonymous" style={{ position: "absolute", left: 768, top: 365, width: 250, height: 250 * (596 / 256), pointerEvents: "none" }} />
 
         {/* Place + grade on bg.webp's maroon and gold brush strokes. Those
             strokes sit under the polaroid in bg.webp, so that strip of

@@ -72,8 +72,8 @@ export function SocialPosterOverlay({ winner, onClose }: { winner: SocialPosterW
     setVideoError(null);
     setVideoProgress(0);
     try {
-      const tier = winner.rank ? (["gold", "silver", "bronze"] as const)[winner.rank - 1] : null;
-      const { blob, ext } = await recordStoryVideo(gen.posterRef.current, tier && `/poster/story/medal-${tier}.webp`, setVideoProgress);
+      // No medal layer: the posters no longer show the medal.
+      const { blob, ext } = await recordStoryVideo(gen.posterRef.current, null, setVideoProgress);
       const name = posterFilename(winner.competitionName, winner.winnerName).replace(/\.png$/, `.${ext}`);
       setVideo({ url: URL.createObjectURL(blob), file: new File([blob], name, { type: blob.type }) });
     } catch (e) {

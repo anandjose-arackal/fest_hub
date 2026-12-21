@@ -17,8 +17,8 @@ type Tier = "gold" | "silver" | "bronze";
 // Title lockup that matches the medal art in public/poster/story/ (the medal
 // bar reads the same name). shortcut: tied to this art set; move to
 // org_settings when another org gets its own story art.
-const STORY_TITLE = "സർഗ്ഗപ്രഭ";
-const STORY_TAGLINE = "മിഷൻ കലോത്സവം";
+const STORY_TITLE = "Festa Angeli";
+const STORY_TAGLINE = "Thirubala Sakhyam Kalolsavam";
 
 const NAVY = "#141A3C";
 const RED = "#C3121F";
@@ -32,7 +32,6 @@ const NAYANA = "Nayana, var(--font-anek), sans-serif";
 const RANK_WORD: Record<1 | 2 | 3, string> = { 1: "FIRST", 2: "SECOND", 3: "THIRD" };
 const RANK_TIER: Record<1 | 2 | 3, Tier> = { 1: "gold", 2: "silver", 3: "bronze" };
 const GRADE_TIER: Record<"A" | "B" | "C", Tier> = { A: "gold", B: "silver", C: "bronze" };
-const OLD_MEDAL: Record<Tier, string> = { gold: "/poster/share/g_medal.png", silver: "/poster/share/s_medal.png", bronze: "/poster/share/b_medal.png" };
 const RIBBON_FILTER: Record<Tier, string> = { gold: "none", silver: "grayscale(1) brightness(1.08) contrast(1.05)", bronze: "sepia(0.4) saturate(1.1) hue-rotate(-18deg) brightness(0.82)" };
 const RIBBON_FILL: Record<Tier, string> = {
   gold: "linear-gradient(180deg, #FFE27A, #F2B320 55%, #D99A12)",
@@ -78,13 +77,13 @@ function Art({ src, fallback, style, videoLayer }: { src: string; fallback?: str
 export function StoryPoster({ org, rank, grade, winnerName, houseName, shakhaName, meghalaName, dioceseName, competitionName, categoryLabel, photoSrc }: StoryPosterProps) {
   const tier: Tier = rank ? RANK_TIER[rank] : grade ? GRADE_TIER[grade] : "gold";
   const [ribbonArt, setRibbonArt] = useState(true);
-  // With a medal the header sits in the right-hand column; grade-only
-  // winners have no medal, so the header centres across the full width.
-  const headerLeft = rank ? 360 : 60;
-  const headerWidth = rank ? 680 : 960;
+  // No medal any more, so the header centres across the full width.
+  const headerLeft = 60;
+  const headerWidth = 960;
 
   const orgName = org.org_name_en || org.org_name_local || "";
   const titleSize = useFitFontSize(STORY_TITLE, headerWidth + 20, NAYANA, 700, 70, 240);
+  const taglineSize = useFitFontSize(STORY_TAGLINE, headerWidth - 20, SANS, 800, 28, 56);
   const compSize = useFitFontSize(competitionName, 760, SERIF, 700, 34, 64);
   const nameSize = useFitFontSize(winnerName, 940, SERIF, 700, 52, 104);
   const houseSize = useFitFontSize(houseName ?? "", 620, SANS, 500, 32, 56);
@@ -100,8 +99,6 @@ export function StoryPoster({ org, rank, grade, winnerName, houseName, shakhaNam
       {/* multiply: the art may ship on white instead of transparent */}
       <Art src="/poster/story/bottom.png" style={{ left: 0, bottom: 0, width: STORY_POSTER_WIDTH, height: "auto", mixBlendMode: "multiply" }} />
 
-      {/* Medal (ranked) */}
-      {rank && <Art videoLayer src={`/poster/story/medal-${tier}.webp`} fallback={OLD_MEDAL[tier]} style={{ left: 18, top: -70, width: 320, height: "auto", filter: "drop-shadow(0 12px 18px rgba(0,0,0,0.25))" }} />}
 
       {/* Org logo + name */}
       <div style={{ position: "absolute", top: 80, left: headerLeft, width: headerWidth, display: "flex", alignItems: "center", justifyContent: "center", gap: 22 }}>
@@ -122,7 +119,7 @@ export function StoryPoster({ org, rank, grade, winnerName, houseName, shakhaNam
       {/* Feast title block */}
       <div style={{ position: "absolute", top: 222, left: headerLeft, width: headerWidth, display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", whiteSpace: "nowrap" }}>
         <span style={{ marginTop: 10, fontFamily: NAYANA, fontWeight: 700, fontSize: titleSize, lineHeight: 1, backgroundImage: `linear-gradient(180deg, ${RED}, ${MAROON})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{STORY_TITLE}</span>
-        <span style={{ marginTop: -28, fontFamily: "var(--font-anek), sans-serif", fontWeight: 700, fontSize: 56, lineHeight: 1.1, color: "#1D4ED8" }}>{STORY_TAGLINE}</span>
+        <span style={{ marginTop: -10, fontFamily: SANS, fontWeight: 800, fontSize: taglineSize, lineHeight: 1.1, color: "#1D4ED8" }}>{STORY_TAGLINE}</span>
       </div>
 
       {/* Photo card */}
