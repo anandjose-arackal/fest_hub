@@ -1,6 +1,6 @@
 import { jsPDF } from "jspdf";
 import { toJpeg } from "html-to-image";
-import { alignTx, fieldContentForRow, MM_PER_PT, paragraphBoxStyle, paragraphInnerHtml, paragraphSegmentsForRow } from "./certificate-render";
+import { alignTx, fieldContentForRow, googleFontsHref, MM_PER_PT, paragraphBoxStyle, paragraphInnerHtml, paragraphSegmentsForRow } from "./certificate-render";
 import type { CertificateField, CertificateRosterRow, CertificateTemplate } from "@/types";
 
 // Direct PDF generation, bypassing window.print()/the OS print dialog
@@ -90,7 +90,34 @@ function renderFieldNode(field: CertificateField, row: CertificateRosterRow, pxP
 // loaded via the Font Loading API before rasterizing at all — otherwise
 // html-to-image's cssRules scan can run before the @font-face this admin
 // just picked has finished downloading, and again silently falls back.
+// The Google Fonts stylesheet itself must be on the page too. The
+// Certificates designer adds it, but other callers (Print Certificate on
+// /admin/results) don't, so without this their PDFs fell back to a system font.
+// Same id and crossOrigin as the designer's <link>, so the two share it.
+async function ensureFontStylesheet(fields: CertificateField[]): Promise<void> {
+  const href = googleFontsHref(fields);
+  if (!href) return;
+  const id = "certificate-google-fonts";
+  let link = document.getElementById(id) as HTMLLinkElement | null;
+  if (link?.href === href && link.sheet) return;
+  if (!link) {
+    link = document.createElement("link");
+    link.id = id;
+    link.rel = "stylesheet";
+    link.crossOrigin = "anonymous";
+    document.head.appendChild(link);
+  }
+  const loaded = new Promise<void>((resolve) => {
+    link!.addEventListener("load", () => resolve(), { once: true });
+    link!.addEventListener("error", () => resolve(), { once: true });
+    setTimeout(resolve, 8000); // a link that already failed never fires again
+  });
+  if (link.href !== href) link.href = href;
+  await loaded;
+}
+
 async function ensureFontsLoaded(fields: CertificateField[]): Promise<void> {
+  await ensureFontStylesheet(fields);
   const families = [...new Set(fields.map((f) => f.font_family))];
   // Bold too — a paragraph field's bold placeholders use the 700 face.
   await Promise.all(
