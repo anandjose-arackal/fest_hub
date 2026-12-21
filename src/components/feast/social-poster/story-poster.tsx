@@ -106,16 +106,10 @@ export function StoryPoster({ org, rank, grade, winnerName, houseName, shakhaNam
       {/* Holy Childhood emblem */}
       <Art videoLayer src={STORY_EMBLEM} style={{ left: 30, top: 70, width: 300, height: "auto", filter: "drop-shadow(0 12px 18px rgba(0,0,0,0.25))" }} />
 
-      {/* Org logo + name */}
-      <div style={{ position: "absolute", top: 80, left: headerLeft, width: headerWidth, display: "flex", alignItems: "center", justifyContent: "center", gap: 22 }}>
-        {org.logo_url && (
-          // Own URL: the portal caches this logo from a non-CORS request, which a crossOrigin load can't reuse.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={`${org.logo_url}${org.logo_url.includes("?") ? "&" : "?"}poster`} alt="" crossOrigin="anonymous" style={{ height: 110, width: "auto", maxWidth: 200, objectFit: "contain" }} />
-        )}
-        {org.logo_url && orgName && <span style={{ width: 3, height: 100, background: NAVY }} />}
+      {/* Org name (no logo: the Holy Childhood emblem stands in for it) */}
+      <div style={{ position: "absolute", top: 80, left: headerLeft, width: headerWidth, display: "flex", alignItems: "center", justifyContent: "center" }}>
         {orgName && (
-          <span style={{ maxWidth: 380, display: "flex", flexDirection: "column", fontFamily: SANS, fontWeight: 800, fontSize: 38, lineHeight: 1.08, color: NAVY, textTransform: "uppercase" }}>
+          <span style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: 38, lineHeight: 1.08, color: NAVY, textTransform: "uppercase" }}>
             <span>{orgName}</span>
             {org.area_name_en && <span>{org.area_name_en}</span>}
           </span>
