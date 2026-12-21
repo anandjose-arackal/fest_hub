@@ -7,7 +7,7 @@ import { TAG, TTL, expireTags } from "@/lib/cache-tags";
 import { calcGrade, calcPositions, DEFAULT_GRADE_POINTS, DEFAULT_POSITION_POINTS, NO_GRADE_POINTS, NO_POSITION_POINTS, type Grade } from "@/lib/result-calculator";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireRole } from "@/lib/require-role";
-import { addLedgerPoints, emptySplit, type GenderSplit } from "@/lib/standings-split";
+import { addLedgerPoints, emptySplit, splitCategoryTotal, type GenderSplit } from "@/lib/standings-split";
 
 export interface StandingsRow {
   shakhaId: string;
@@ -127,6 +127,9 @@ export interface LeaderboardRow {
   senior: number;
   superSenior: number;
   elder: number;
+  /** Poombatta 1/2 points — no standings column, summed from the ledger split. */
+  poombatta1: number;
+  poombatta2: number;
   firstCount: number;
   secondCount: number;
   thirdCount: number;
@@ -149,6 +152,8 @@ function toLeaderboardRow(r: StandingsRow, rank: number): LeaderboardRow {
     senior: r.seniorPoints,
     superSenior: r.superSeniorPoints,
     elder: r.elderPoints,
+    poombatta1: 0,
+    poombatta2: 0,
     firstCount: r.firstPlaceCount,
     secondCount: r.secondPlaceCount,
     thirdCount: r.thirdPlaceCount,
@@ -158,6 +163,11 @@ function toLeaderboardRow(r: StandingsRow, rank: number): LeaderboardRow {
     team: r.teamPoints,
     split: emptySplit(),
   };
+}
+
+function withSplit(row: LeaderboardRow, split: GenderSplit | undefined): LeaderboardRow {
+  const s = split ?? emptySplit();
+  return { ...row, split: s, poombatta1: splitCategoryTotal(s, "poombatta_1"), poombatta2: splitCategoryTotal(s, "poombatta_2") };
 }
 
 // Public-facing (Rankings screen, landing widgets, /screen). The fest is
@@ -187,16 +197,16 @@ const cachedLeaderboard = unstable_cache(
         scope === "overall" ? getOverallStandings() : readFeastStandingsBySlug(feastSlug),
         readGenderSplit(splitScope, "shakha"),
       ]);
-      return rows.map((r, i) => ({ ...toLeaderboardRow(r, r.rank ?? i + 1), split: split[r.shakhaId] ?? emptySplit() }));
+      return rows.map((r, i) => withSplit(toLeaderboardRow(r, r.rank ?? i + 1), split[r.shakhaId]));
     }
     const [rows, groupMap, split] = await Promise.all([
       scope === "overall" ? getOverallStandings() : readFeastStandingsBySlug(feastSlug),
       getShakhaGroupMap(tier),
       readGenderSplit(splitScope, tier),
     ]);
-    return groupStandingsRows(rows, groupMap).map((r, i) => ({ ...toLeaderboardRowFromGroup(r, r.rank ?? i + 1), split: split[r.groupId] ?? emptySplit() }));
+    return groupStandingsRows(rows, groupMap).map((r, i) => withSplit(toLeaderboardRowFromGroup(r, r.rank ?? i + 1), split[r.groupId]));
   },
-  ["fp-leaderboard-v2"],
+  ["fp-leaderboard-v3"],
   { tags: [TAG.standings, TAG.hierarchy], revalidate: TTL.standard },
 );
 
@@ -387,6 +397,8 @@ function toLeaderboardRowFromGroup(r: GroupStandingsRow, rank: number): Leaderbo
     senior: r.seniorPoints,
     superSenior: r.superSeniorPoints,
     elder: r.elderPoints,
+    poombatta1: 0,
+    poombatta2: 0,
     firstCount: r.firstPlaceCount,
     secondCount: r.secondPlaceCount,
     thirdCount: r.thirdPlaceCount,

@@ -17,7 +17,7 @@ import {
   ProgressBar, RibbonMedal, Sparkle, isMedalPos, toneStyle, toneTextClass, useCountUp, useMediaQuery,
   type MedalPos,
 } from "./feast-ui";
-import { emptySplit, splitGenderTotal, type SplitCategory, type SplitGender } from "@/lib/standings-split";
+import { emptySplit, splitGenderTotal, type LedgerCategory, type SplitGender } from "@/lib/standings-split";
 import type { HierarchyLevel } from "@/types";
 
 type Tier = "shakha" | "meghala" | "diocese";
@@ -29,9 +29,12 @@ function tiersFor(level: HierarchyLevel): Tier[] {
   return ["shakha"];
 }
 
-type CatKey = "subJunior" | "junior" | "senior" | "superSenior" | "elder";
+type CatKey = "subJunior" | "junior" | "senior" | "superSenior" | "elder" | "poombatta1" | "poombatta2";
 type SortKey = "all" | CatKey;
-const CATS: { key: CatKey; slug: SplitCategory; label: string }[] = [
+// Only categories with points in the current view are shown (see visibleCats).
+const CATS: { key: CatKey; slug: LedgerCategory; label: string }[] = [
+  { key: "poombatta1", slug: "poombatta_1", label: "Poombatta 1" },
+  { key: "poombatta2", slug: "poombatta_2", label: "Poombatta 2" },
   { key: "subJunior", slug: "sub_junior", label: "Sub Junior" },
   { key: "junior", slug: "junior", label: "Junior" },
   { key: "senior", slug: "senior", label: "Senior" },
@@ -191,6 +194,8 @@ interface StatsCtx {
   ranked: Ranked[];
   catRank: Record<string, Partial<Record<CatKey, number>>>;
   catMax: number;
+  /** Categories with points in this view. */
+  cats: typeof CATS;
   /** Overall, or the category the list is ranked by — the Boys/Girls/Common figures follow it. */
   sort: SortKey;
 }
@@ -286,7 +291,7 @@ function StatsBody({ item, ctx }: { item: Ranked; ctx: StatsCtx }) {
           <span className="fp-cap" style={{ color: theme.goldInk }}>Category performance</span>
           <span className="text-[11.5px] font-bold" style={{ color: theme.faint }}>rank · pts</span>
         </div>
-        {CATS.map((c, j) => {
+        {ctx.cats.map((c, j) => {
           const pts = r[c.key];
           return (
             <div key={c.key} className="flex flex-col gap-1.5">
@@ -545,6 +550,7 @@ export function FeastLeaderboard() {
     setAnimated(false);
     setOpen(null);
     setSelected(null);
+    setSort("all");
     if (animTimer.current) clearTimeout(animTimer.current);
   }
 
@@ -624,7 +630,8 @@ export function FeastLeaderboard() {
     }
     return { catRank, catMax };
   }, [rows]);
-  const ctx: StatsCtx = useMemo(() => ({ ranked, catRank, catMax, sort }), [ranked, catRank, catMax, sort]);
+  const visibleCats = useMemo(() => CATS.filter((c) => rows.some((r) => r[c.key] > 0)), [rows]);
+  const ctx: StatsCtx = useMemo(() => ({ ranked, catRank, catMax, cats: visibleCats, sort }), [ranked, catRank, catMax, visibleCats, sort]);
   const topScore = ranked[0]?.score ?? 0;
   const selectedItem = ranked.find((x) => x.row.shakhaId === selected) ?? ranked[0];
   const sortLabel = CATS.find((c) => c.key === sort)?.label;
@@ -764,7 +771,7 @@ export function FeastLeaderboard() {
               </div>
               <div className={`fp-scroll my-3.5 flex gap-2 ${wide ? "flex-wrap" : "-mx-4 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0"}`}>
                 <Chip on={sort === "all"} onClick={() => { setSort("all"); setOpen(null); }} dot="var(--fp-gold)">Overall</Chip>
-                {CATS.map((c) => {
+                {visibleCats.map((c) => {
                   const cs = catStyle(c.slug);
                   return (
                     <Chip key={c.key} on={sort === c.key} onClick={() => { setSort(c.key); setOpen(null); }} dot={cs.color} from={cs.hi} to={cs.deep}>
