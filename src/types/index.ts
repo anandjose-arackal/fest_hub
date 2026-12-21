@@ -265,7 +265,7 @@ export interface OrgSettings {
   updated_at: string;
 }
 
-export type CertificateFieldType = "name" | "house_name" | "name_house" | "place" | "place_grade" | "place_grade_short" | "shakha" | "meghala" | "shakha_meghala" | "diocese" | "grade_text" | "grade_tick" | "competition" | "competition_en" | "competition_name" | "category" | "image" | "custom_text" | "paragraph";
+export type CertificateFieldType = "name" | "house_name" | "name_house" | "place" | "place_grade" | "place_grade_short" | "shakha" | "meghala" | "shakha_meghala" | "diocese" | "grade_text" | "grade_tick" | "competition" | "competition_en" | "competition_name" | "competition_name_en" | "category" | "image" | "custom_text" | "paragraph";
 
 export interface CertificateField {
   id: string;

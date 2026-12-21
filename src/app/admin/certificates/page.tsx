@@ -34,6 +34,7 @@ const FIELD_LABELS: Record<CertificateFieldType, string> = {
   competition: "Competition Name",
   competition_en: "Competition Name (English)",
   competition_name: "Competition Name only",
+  competition_name_en: "Competition Name only (English)",
   category: "Category (e.g. Sub Junior Boys)",
   grade_text: "Grade",
   grade_tick: "Grade tick",
@@ -59,6 +60,7 @@ const FIELD_TOOLBAR: { type: CertificateFieldType; label: string; emoji: string;
   { type: "competition", label: "Competition", emoji: "🎭", color: "#7C3AED" },
   { type: "competition_en", label: "Competition (EN)", emoji: "🌐", color: "#9333EA" },
   { type: "competition_name", label: "Competition only", emoji: "🎤", color: "#6D28D9" },
+  { type: "competition_name_en", label: "Competition only (EN)", emoji: "🌍", color: "#5B21B6" },
   { type: "category", label: "Category", emoji: "🏷️", color: "#A21CAF" },
   { type: "grade_text", label: "Grade", emoji: "🔤", color: "#16A34A" },
   { type: "grade_tick", label: "Grade Tick", emoji: "✅", color: "#DB2777" },
@@ -151,6 +153,7 @@ function fieldPreviewContent(field: CertificateField): string {
   if (field.type === "competition") return "Sub Junior Boys Elocution";
   if (field.type === "competition_en") return "Sub Junior Boys Essay";
   if (field.type === "competition_name") return "Elocution";
+  if (field.type === "competition_name_en") return "Essay";
   if (field.type === "category") return "Sub Junior Boys";
   if (field.type === "grade_text") return "A";
   if (field.type === "custom_text") return field.text || "Custom Text";

@@ -33,6 +33,7 @@ export const PARAGRAPH_TOKENS: { token: string; label: string; source: Certifica
   { token: "competition", label: "Competition", source: "competition" },
   { token: "competition_en", label: "Competition (EN)", source: "competition_en" },
   { token: "competition_name", label: "Competition only", source: "competition_name" },
+  { token: "competition_name_en", label: "Competition only (EN)", source: "competition_name_en" },
   { token: "category", label: "Category", source: "category" },
 ];
 
@@ -160,6 +161,7 @@ export function fieldContentForRow(field: CertificateField, row: CertificateRost
   if (field.type === "competition") return row.competitionLabel;
   if (field.type === "competition_en") return row.competitionLabelEn;
   if (field.type === "competition_name") return row.competitionName;
+  if (field.type === "competition_name_en") return row.competitionNameEn;
   if (field.type === "category") return row.categoryLabel;
   if (field.type === "grade_text") return row.grade ?? "";
   if (field.type === "custom_text") return field.text ?? "";
